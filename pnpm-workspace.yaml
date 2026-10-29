@@ -7,3 +7,4 @@ minimumReleaseAgeExclude:
   - lucide-react@1.64.0
   - motion-dom@14.8.0
   - motion@14.8.0
+  - react-email@6.11.6

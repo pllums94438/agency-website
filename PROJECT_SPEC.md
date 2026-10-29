@@ -133,7 +133,7 @@ The only packages allowed in `package.json`. Anything else needs approval first 
 | Package | Exact version | Purpose |
 |---|---|---|
 | `resend` | `^6.35.0` | Email sending |
-| `@react-email/components` | `^1.0.12` | Email templates (`src/emails/`). The package pairing is an open Phase 1 check. |
+| `react-email` | `^6.11.6` | Email templates (`src/emails/`). Components and `render` both import from `react-email` (it re-exports `@react-email/render`). Replaces the deprecated `@react-email/components`. |
 | `@upstash/ratelimit` | `^2.2.0` | Rate limiting |
 | `@upstash/redis` | `^1.40.0` | Redis client for rate limiting |
 

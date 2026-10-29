@@ -130,11 +130,13 @@ One line per decision, with the spec section it lives in.
 - R12 result → `(frontend)/not-found.tsx` only catches `notFound()` inside (frontend). Unmatched URLs get Next's default 404 unless `app/global-not-found.tsx` + experimental `globalNotFound` is added (open question). Root OG goes in `(frontend)/opengraph-image.tsx` (route groups add no URL segment, so it still serves `/opengraph-image`); verify in Phase 3 (§9)
 - Token collision → spec `--color-muted`/`--color-accent` share Tailwind names with shadcn's `bg-muted`/`bg-accent` surfaces; spec wins, `TODO(spec)` in globals.css (§7)
 - @types/node → bumped to `^24.19.2` to match the Node 24 runtime (human decision) (§2.1)
+- React Email → `@react-email/components` (deprecated) replaced by `react-email@^6.11.6`; import components + `render` from `react-email` (human decision) (§2.1, §8)
+- Peer warnings → known and accepted: eslint-plugin-import/jsx-a11y/react declare `eslint ≤9` (they work on 10); vite 8's optional `esbuild` peer resolves 0.25.12 (vitest works). pnpm prints these only on `pnpm add` (§2.1)
 
 ### Open checks (resolve in Phase 1)
 - [x] ESLint 10 compatibility with `eslint-config-next` 16.4.3: peer is `eslint >=9`; a probe TSX ran every plugin (TS, react, react-hooks, jsx-a11y, @next) with no crashes, although nested plugins still declare `^9` peers
 - [x] `@payloadcms/storage-s3` 3.92.1 client-uploads option: `clientUploads` exists (`boolean | { access }`) and is enabled; it needs bucket CORS to allow PUT from the site. Also `alwaysInsertFields: true`, so the schema matches whether or not S3 is enabled
-- [ ] Current React Email package pairing (`react-email` vs `@react-email/components` + render)
+- [x] React Email pairing: since v6, `react-email` exports every component and re-exports `@react-email/render` (`render(node, { pretty?, plainText? }): Promise<string>`). All other `@react-email/*` packages are deprecated except `render`/`ui`/`editor`. `resend` has only an optional peer on `@react-email/render`, which `react-email` provides
 
 ### Upstream warnings (R14)
 - _none yet_
