@@ -6,6 +6,17 @@ import { buildConfig } from 'payload';
 import sharp from 'sharp';
 import { fileURLToPath } from 'url';
 
+import { Authors } from './collections/Authors';
+import { CaseStudies } from './collections/CaseStudies';
+import { Categories } from './collections/Categories';
+import { Leads } from './collections/Leads';
+import { Media } from './collections/Media';
+import { Posts } from './collections/Posts';
+import { Users } from './collections/Users';
+import { HomeContent } from './globals/HomeContent';
+import { Navigation } from './globals/Navigation';
+import { SiteSettings } from './globals/SiteSettings';
+
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // §5.2: uploads capped at 4 MB (Vercel's request body limit is ~4.5 MB).
@@ -19,11 +30,13 @@ const connectionString =
 
 export default buildConfig({
   admin: {
+    user: Users.slug,
     importMap: {
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [],
+  collections: [Users, Media, Authors, Categories, Posts, CaseStudies, Leads],
+  globals: [SiteSettings, Navigation, HomeContent],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -46,7 +59,7 @@ export default buildConfig({
       // Keep the schema identical whether or not the plugin is enabled, so dev migrations match prod.
       alwaysInsertFields: true,
       clientUploads: true,
-      collections: {},
+      collections: { media: true },
       bucket: process.env.S3_BUCKET || '',
       config: {
         endpoint: process.env.S3_ENDPOINT,
