@@ -149,7 +149,7 @@ Re-check all Phase 8 versions with `pnpm view` when Phase 8 starts.
 | Package | Exact version | Purpose |
 |---|---|---|
 | `typescript` | `6.0.3` | Type checking (see §2.2) |
-| `@types/node` | `^22.20.5` | Node types (matches Node 22 runtime) |
+| `@types/node` | `^24.19.2` | Node types (matches Node 24 runtime) |
 | `@types/react` | `^19.3.0` | React types |
 | `@types/react-dom` | `^19.3.0` | React DOM types |
 | `@types/three` | `^0.186.0` | three types |

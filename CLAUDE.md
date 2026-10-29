@@ -124,11 +124,14 @@ One line per decision, with the spec section it lives in.
 - Install scope → every §2.1 package except the Phase 8 group is installed in Phase 1 (§2.1)
 - ESLint → eslint 10.13.0 kept: works with eslint-config-next 16.4.3; `no-html-link-for-pages` off (no Pages Router) (§2.1)
 - shadcn → init with `-b radix -p nova`; its extra deps `cn` and `shadcn` were rejected: `cn()` uses clsx + tailwind-merge, and lines 1-96 of `shadcn/tailwind.css` are copied into globals.css (§2.1, §7)
-- pnpm builds → `allowBuilds` in `pnpm-workspace.yaml` approves only `esbuild` + `unrs-resolver`; any new entry needs approval (§2.1)
+- pnpm builds → build-script allowlist in `pnpm-workspace.yaml` (pnpm 11 names it `allowBuilds`; it replaces `onlyBuiltDependencies`) approves only `esbuild` + `unrs-resolver`. Ask before adding any other package, sharp included (§2.1)
+- DB URL switch → `payload.config.ts` picks `DATABASE_URL_DIRECT` when the CLI command is `migrate`/`migrate:*` (checked via argv, because `PAYLOAD_MIGRATING` is set after the config loads) (§5.10, §12)
+- Neon sslmode → use `sslmode=verify-full` in both URLs (`require` triggers a pg deprecation warning; same behaviour) (§12)
+- @types/node → bumped to `^24.19.2` to match the Node 24 runtime (human decision) (§2.1)
 
 ### Open checks (resolve in Phase 1)
 - [x] ESLint 10 compatibility with `eslint-config-next` 16.4.3: peer is `eslint >=9`; a probe TSX ran every plugin (TS, react, react-hooks, jsx-a11y, @next) with no crashes, although nested plugins still declare `^9` peers
-- [ ] `@payloadcms/storage-s3` 3.92.1 client-uploads option (check installed types)
+- [x] `@payloadcms/storage-s3` 3.92.1 client-uploads option: `clientUploads` exists (`boolean | { access }`) and is enabled; it needs bucket CORS to allow PUT from the site. Also `alwaysInsertFields: true`, so the schema matches whether or not S3 is enabled
 - [ ] Current React Email package pairing (`react-email` vs `@react-email/components` + render)
 
 ### Upstream warnings (R14)
