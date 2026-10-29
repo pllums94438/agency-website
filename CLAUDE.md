@@ -123,6 +123,7 @@ One line per decision, with the spec section it lives in.
 - Extra files → root tool configs allowed; `src/lib/access.ts` + `src/lib/fields.ts` added (§4)
 - Install scope → every §2.1 package except the Phase 8 group is installed in Phase 1 (§2.1)
 - ESLint → eslint 10.13.0 kept: works with eslint-config-next 16.4.3; `no-html-link-for-pages` off (no Pages Router) (§2.1)
+- shadcn → init with `-b radix -p nova`; its extra deps `cn` and `shadcn` were rejected: `cn()` uses clsx + tailwind-merge, and lines 1-96 of `shadcn/tailwind.css` are copied into globals.css (§2.1, §7)
 - pnpm builds → `allowBuilds` in `pnpm-workspace.yaml` approves only `esbuild` + `unrs-resolver`; any new entry needs approval (§2.1)
 
 ### Open checks (resolve in Phase 1)

@@ -18,7 +18,7 @@
     "payload": "payload",
     "seed": "payload run scripts/seed.ts",
     "screenshot": "tsx scripts/screenshot.ts",
-    "embed:all": "echo 'embed:all is Phase 8 only (PROJECT_SPEC.md \u00a710)' && exit 1",
+    "embed:all": "echo 'embed:all is Phase 8 only (PROJECT_SPEC.md §10)' && exit 1",
     "format": "prettier --write ."
   },
   "dependencies": {
