@@ -127,6 +127,8 @@ One line per decision, with the spec section it lives in.
 - pnpm builds → build-script allowlist in `pnpm-workspace.yaml` (pnpm 11 names it `allowBuilds`; it replaces `onlyBuiltDependencies`) approves only `esbuild` + `unrs-resolver`. Ask before adding any other package, sharp included (§2.1)
 - DB URL switch → `payload.config.ts` picks `DATABASE_URL_DIRECT` when the CLI command is `migrate`/`migrate:*` (checked via argv, because `PAYLOAD_MIGRATING` is set after the config loads) (§5.10, §12)
 - Neon sslmode → use `sslmode=verify-full` in both URLs (`require` triggers a pg deprecation warning; same behaviour) (§12)
+- R12 result → `(frontend)/not-found.tsx` only catches `notFound()` inside (frontend). Unmatched URLs get Next's default 404 unless `app/global-not-found.tsx` + experimental `globalNotFound` is added (open question). Root OG goes in `(frontend)/opengraph-image.tsx` (route groups add no URL segment, so it still serves `/opengraph-image`); verify in Phase 3 (§9)
+- Token collision → spec `--color-muted`/`--color-accent` share Tailwind names with shadcn's `bg-muted`/`bg-accent` surfaces; spec wins, `TODO(spec)` in globals.css (§7)
 - @types/node → bumped to `^24.19.2` to match the Node 24 runtime (human decision) (§2.1)
 
 ### Open checks (resolve in Phase 1)
