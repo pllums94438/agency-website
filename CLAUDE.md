@@ -122,10 +122,11 @@ One line per decision, with the spec section it lives in.
 - Repo location → Linux filesystem only (`~/projects/agency-website`), never `/mnt` (§4)
 - Extra files → root tool configs allowed; `src/lib/access.ts` + `src/lib/fields.ts` added (§4)
 - Install scope → every §2.1 package except the Phase 8 group is installed in Phase 1 (§2.1)
-- ESLint → use eslint 10; if eslint-config-next rejects it at install time, fall back to eslint 9 and log it here, without fighting it (§2.1)
+- ESLint → eslint 10.13.0 kept: works with eslint-config-next 16.4.3; `no-html-link-for-pages` off (no Pages Router) (§2.1)
+- pnpm builds → `allowBuilds` in `pnpm-workspace.yaml` approves only `esbuild` + `unrs-resolver`; any new entry needs approval (§2.1)
 
 ### Open checks (resolve in Phase 1)
-- [ ] ESLint 10 compatibility with `eslint-config-next` 16.4.3
+- [x] ESLint 10 compatibility with `eslint-config-next` 16.4.3: peer is `eslint >=9`; a probe TSX ran every plugin (TS, react, react-hooks, jsx-a11y, @next) with no crashes, although nested plugins still declare `^9` peers
 - [ ] `@payloadcms/storage-s3` 3.92.1 client-uploads option (check installed types)
 - [ ] Current React Email package pairing (`react-email` vs `@react-email/components` + render)
 
