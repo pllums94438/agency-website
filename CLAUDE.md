@@ -1,0 +1,130 @@
+# CLAUDE.md — Agency Website
+
+Full specification: @PROJECT_SPEC.md — read the relevant section before every task.
+
+## Project
+Marketing site for a software agency: Next.js App Router + Payload CMS v3 (admin at `/admin`), Postgres, Tailwind v4 + shadcn, GSAP/Lenis/Motion, R3F 3D hero (§1, §2).
+The agency name is **TBD**. Never hardcode the name, logo text, email or domain; read them from `src/content/site.ts` and the `site-settings` global (§4, §5.9, §13).
+
+## Current phase
+Mark a phase done only when every acceptance item in §10 passes.
+- [ ] Phase 0: Content & design inputs (human task) ← current
+- [ ] Phase 1: Foundation ← current
+- [ ] Phase 2: Static pages (no animation)
+- [ ] Phase 3: Blog & case studies
+- [ ] Phase 4: Motion layer
+- [ ] Phase 5: 3D hero
+- [ ] Phase 6: Performance, accessibility, testing
+- [ ] Phase 7: Launch
+- [ ] Phase 8: AI agent
+
+## Commands
+Run `corepack enable pnpm` once before Phase 1 (on this WSL box `/usr/bin` is root-owned, so use `corepack enable pnpm --install-directory ~/.local/bin`). From then on use **pnpm only**: never npm, yarn or npx (use `pnpm dlx`).
+Scripts are defined in `package.json` during Phase 1.
+```bash
+pnpm dev                      # Next + Payload on :3000, admin at /admin
+pnpm build
+pnpm lint
+pnpm typecheck                # tsc --noEmit
+pnpm test                     # Vitest (tests/unit)
+pnpm e2e                      # Playwright (tests/e2e)
+pnpm payload generate:types   # after any collection/global change
+pnpm payload migrate:create   # end of every phase that changes the schema (§5.10)
+pnpm seed                     # idempotent seed data (§5.4)
+pnpm screenshot               # 360px + 1440px, until the Playwright MCP is installed
+pnpm embed:all                # Phase 8 only: re-index content for the agent
+```
+
+## Non-negotiable rules
+1. GSAP owns scroll-driven and multi-step timeline animation (including the hero intro); Motion owns state-driven animation. Never animate one element with both (§6.1).
+2. Import `gsap`, `ScrollTrigger`, `SplitText` and `useGSAP` only from `@/lib/gsap`, never from `gsap` directly (§6.2).
+3. Import Motion from `motion/react`, never `framer-motion` (§2).
+4. Run GSAP inside `useGSAP(() => {}, { scope })`, never inside `useEffect` (§6.2).
+5. All 3D code lives in `src/components/three/` and loads through the `'use client'` `HeroSceneLoader` with `next/dynamic({ ssr: false })` (§4, §6.4).
+6. Payload reads only in `lib/queries/` (with `cache()`) and writes only in `lib/mutations/`; Payload hooks and agent tools are the only exceptions (§4).
+7. Server Components by default. `'use client'` only on small, leaf-level interactive components (§13).
+8. No dependency outside §2.1, and never change a pinned version on your own (§2.1, §2.2).
+9. Never edit generated files: `src/types/payload-types.ts` and `src/app/(payload)/**` (§14.7).
+10. Every animation has a reduced-motion branch. Content is visible in SSR HTML, and reveals use the `html.js` class gate (§6.5).
+11. No hardcoded brand values (name, email, domain, prices, client names) or raw colours; use `content/`, `site-settings` and CSS tokens (§7, §13).
+12. No lorem ipsum. Use copy from `src/content/`, or `TODO(spec): copy needed` (§13).
+13. One phase and one feature at a time. Never build ahead of the current phase (§10, §14).
+14. `globals.css`, fonts and providers live only in the `(frontend)` layout and must never leak into `/admin` (§16).
+
+## Workflow per task
+1. **Plan.** Use plan mode for anything touching more than 3 files, Payload config or the 3D scene (§14.3).
+2. **Quote the spec section(s)** you are implementing in the plan.
+3. **Implement** within the current phase only.
+4. **Verify:** `pnpm lint && pnpm typecheck && pnpm build`. All must pass, with output shown.
+5. **Screenshot** the affected pages at 360px and 1440px (Playwright MCP, or `pnpm screenshot`).
+6. **Check acceptance criteria** for the phase (§10) and report each item as pass or fail.
+7. **Commit** (`phase-N: <summary>`) only after the steps above pass.
+
+## When unsure
+- Stop and ask. If the spec is ambiguous or seems wrong, don't silently choose; leave `TODO(spec):` where needed (§14.9).
+- Never invent APIs from memory. These package versions are newer than model training data, so check the installed types in `node_modules/<pkg>` and that version's docs (§14.6).
+- A prompt overrides the spec only if it says "override spec".
+
+## Decisions log
+One line per decision, with the spec section it lives in.
+- C1 → complete dependency list with exact versions (§2.1, §2.2)
+- C2 → SmoothScrollProvider is a passthrough until Phase 4, when Lenis turns on (§6.3, §10)
+- C3 → `leads.conversation` is added in Phase 8 via migration (§5.7)
+- C4 → reads in lib/queries (cache), writes in lib/mutations; hooks and agent tools may use the Local API (§4, §13)
+- C5 → reveals use the `html.js` CSS class gate, skipped under reduced motion; never `initial={false}` (§6.5)
+- C6 → `/api/preview` + `/api/exit-preview` in `src/app/(frontend)/api/` (§3.1, §4, §5.5)
+- C7 → `motion-tokens.ts` lives in `src/lib/` (§4, §7)
+- C8 → route files use default exports; `ui/` files may export several components (§13)
+- C9 → Payload-generated files (custom.scss, layout, importMap, GraphQL routes) allowed, never edited; we write no Sass (§2, §4)
+- C10 → spec tokens are canonical, shadcn variables alias them; CSS in `src/styles/globals.css` (§7)
+- C11 → GSAP owns scroll + multi-step timelines (hero intro); Motion owns state (§6.1)
+- C12 → counters animate 0 → final once on enter, no scrub (§3.2)
+- C13 → hooks call revalidatePath directly; `/api/revalidate` is for external triggers only (§3.1, §5.5)
+- C14 → agent `summary` maps to `leads.message` (§5.7, §10 Phase 8)
+- C15 → `EMBEDDING_DIMENSIONS` (default 1536); a model change needs a migration + `pnpm embed:all` (§10 Phase 8, §12)
+- C16 → root folder is `agency-website/` (§4)
+- A11 → push in dev, migrations in prod, `migrate:create` per schema-changing phase (§5.10)
+- A12 → `pnpm seed`, idempotent (§4, §5.4)
+- A13 → editors have full CRUD on authors and categories (§5.1)
+- A14 → public read on media/authors/categories; published-only on posts/case studies (§5)
+- A15 → dark only; light tokens under `[data-theme="light"]`, no toggle (§7)
+- A16 → Phase 2 CMS sections render typed empty states (§10 Phase 2)
+- A17 → low tier = reduced motion, deviceMemory ≤ 4, < 768px or no WebGL2 (§6.4)
+- A18 → camera dolly runs over the hero's exit range (§6.4)
+- A19 → enter-only page transition in `(frontend)/template.tsx` (§4, §10 Phase 4)
+- A20 → `/blog/page/1` redirects to `/blog`; categories unpaginated until > 9 posts (§3.1)
+- A21 → rate limiting fails open in dev only, closed in prod (§8)
+- A22 → agent session = httpOnly `sessionId` cookie (§10 Phase 8)
+- A23 → agent SDK choice left open until Phase 8 (§2, §10 Phase 8)
+- A24 → conversation cleanup via Vercel Cron + `CRON_SECRET` (§5.8, §12)
+- A25 → `scripts/screenshot.ts` until the Playwright MCP is installed before Phase 2 (§14.4)
+- A26 → `git init` at Phase 1 start, `.gitignore` covers `.env*` (§4, §10 Phase 1)
+- A27 → added `S3_PUBLIC_URL` and `NEXT_PUBLIC_ANALYTICS_SRC` (§12)
+- R1 → exact pins: next 16.4.3, react/react-dom 19.3.1, typescript 6.0.3, payload/@payloadcms/* 3.92.1 (§2.1, §2.2)
+- R2 → non-Payload tables only via migrations or schema hooks, never push (§5.10)
+- R3 → 4 MB upload cap + storage-s3 client uploads if available (§5.2)
+- R4 → static (non-nonce) CSP for the frontend, separate looser CSP for `/admin` (§11)
+- R5 → hooks honour `context.disableRevalidate` (§5.5)
+- R6 → revalidate concrete paths + patterns, including pagination and categories (§5.5)
+- R7 → Lenis `lagSmoothing(0)`, reset + `ScrollTrigger.refresh()` on route change (§6.3)
+- R8 → SplitText never hides the LCP headline (§6.2)
+- R9 → HeroSceneLoader is `'use client'` (§4, §6.4)
+- R10 → 3D colours use hex tokens (§6.4, §7)
+- R11 → globals.css and providers only in `(frontend)` (§16)
+- R12 → verify OG image / not-found behaviour with multiple root layouts in Phase 1 (§9)
+- R13 → Motion `LazyMotion` + `m`, GSAP kept in client leaves (§6.2, §10 Phase 4)
+- R14 → upstream dev warnings that can't be fixed are allowed only if listed below (§10 Phase 1)
+- R15 → our hook is `usePrefersReducedMotion` (§6.5, §13)
+- R16 → pooled `DATABASE_URL` in production (§2, §12)
+- Dev DB → hosted Postgres; dev uses the **direct** URL in `.env`, prod the pooled URL (§2, §12)
+- Extra files → root tool configs allowed; `src/lib/access.ts` + `src/lib/fields.ts` added (§4)
+- Install scope → every §2.1 package except the Phase 8 group is installed in Phase 1 (§2.1)
+- ESLint → use eslint 10; if eslint-config-next rejects it at install time, fall back to eslint 9 and log it here, without fighting it (§2.1)
+
+### Open checks (resolve in Phase 1)
+- [ ] ESLint 10 compatibility with `eslint-config-next` 16.4.3
+- [ ] `@payloadcms/storage-s3` 3.92.1 client-uploads option (check installed types)
+- [ ] Current React Email package pairing (`react-email` vs `@react-email/components` + render)
+
+### Upstream warnings (R14)
+- _none yet_
