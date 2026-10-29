@@ -164,7 +164,7 @@ Re-check all Phase 8 versions with `pnpm view` when Phase 8 starts.
 | `tsx` | `^4.23.15` | Runs `scripts/*.ts` (seed, embed:all) |
 | `shadcn` | run via `pnpm dlx shadcn@4.23.0` | CLI only; not added to `package.json` |
 
-Runtime: Node ≥ 22 (Next requires ≥ 20.9). Package manager: pnpm via `corepack enable pnpm`.
+Runtime: Node ≥ 24.22.1 via nvm (Payload's engines requirement; `.nvmrc` = 24). Package manager: pnpm 11.28.9 (pinned via `packageManager`) via `corepack enable pnpm`.
 
 ### 2.2 Version constraints
 
@@ -883,7 +883,8 @@ Acceptance:
 # --- Core ---
 NEXT_PUBLIC_SITE_URL=
 PAYLOAD_SECRET=
-DATABASE_URL=                 # production: pooled connection string (Neon/Supabase pooler)
+DATABASE_URL=                 # pooled connection string (Neon pooler); used by the app
+DATABASE_URL_DIRECT=          # direct (non-pooled) connection string; used by migrations
 
 # --- Media storage (production) ---
 S3_BUCKET=
