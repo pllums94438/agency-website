@@ -37,19 +37,29 @@ function internalHref({ linkNode }: { linkNode: SerializedLinkNode }) {
   return '/';
 }
 
-const HEADING_CLASS: Record<string, string> = {
-  h2: 'mt-14 font-heading text-3xl font-semibold tracking-tight text-balance',
-  h3: 'mt-10 font-heading text-2xl font-semibold tracking-tight text-balance',
-  h4: 'mt-8 font-heading text-xl font-semibold tracking-tight',
+const HEADING_CLASS = {
+  // Long-form posts.
+  article: {
+    h2: 'mt-14 font-heading text-3xl font-semibold tracking-tight text-balance',
+    h3: 'mt-10 font-heading text-2xl font-semibold tracking-tight text-balance',
+    h4: 'mt-8 font-heading text-xl font-semibold tracking-tight',
+  },
+  // Rich text nested under a page's own section titles (e.g. case study challenge/solution).
+  compact: {
+    h2: 'mt-8 font-heading text-xl font-semibold tracking-tight text-balance',
+    h3: 'mt-6 font-heading text-lg font-semibold tracking-tight',
+    h4: 'mt-6 font-heading text-base font-semibold tracking-tight',
+  },
 };
 
 interface RichTextProps {
   data: SerializedEditorState | null | undefined;
+  variant?: keyof typeof HEADING_CLASS;
   className?: string;
 }
 
 // Lexical → JSX with custom converters (§5.5). Server-rendered only; no client fetching (§9).
-export function RichText({ data, className }: RichTextProps) {
+export function RichText({ data, variant = 'article', className }: RichTextProps) {
   if (!data) return null;
   // Fresh id sequence per render, in document order, matching extractToc().
   const nextHeadingId = createHeadingIds();
@@ -62,7 +72,7 @@ export function RichText({ data, className }: RichTextProps) {
       const id = nextHeadingId(lexicalText(node).trim());
       const Tag = tag === 'h2' || tag === 'h3' || tag === 'h4' ? tag : 'h2';
       return (
-        <Tag id={id} className={cn('scroll-mt-24', HEADING_CLASS[Tag])}>
+        <Tag id={id} className={cn('scroll-mt-24', HEADING_CLASS[variant][Tag])}>
           {nodesToJSX({ nodes: node.children })}
         </Tag>
       );

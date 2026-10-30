@@ -41,6 +41,16 @@ export const blogPost = {
   callout: { info: 'Note', warning: 'Warning', tip: 'Tip' },
 };
 
+export const caseStudyPage = {
+  back: { label: 'All work', href: '/work' },
+  live: 'Visit live site',
+  results: 'Results',
+  challenge: 'The challenge',
+  solution: 'The solution',
+  stack: 'Tech stack',
+  gallery: 'Gallery',
+};
+
 export const errorPage = {
   eyebrow: 'Something went wrong',
   title: 'This page could not be loaded.',
