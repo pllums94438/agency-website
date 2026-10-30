@@ -17,6 +17,8 @@
     "e2e": "playwright test",
     "payload": "payload",
     "seed": "payload run scripts/seed.ts",
+    "seed:test": "payload run scripts/seed-test-data.ts",
+    "seed:test:clean": "payload run scripts/seed-test-data.ts clean",
     "screenshot": "tsx scripts/screenshot.ts",
     "embed:all": "echo 'embed:all is Phase 8 only (PROJECT_SPEC.md §10)' && exit 1",
     "format": "prettier --write ."

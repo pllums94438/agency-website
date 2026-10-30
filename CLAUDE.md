@@ -137,6 +137,8 @@ One line per decision, with the spec section it lives in.
 - Contact flow → `schemas/contact.ts` owns the option lists (Leads imports them); route order validate → rate limit → honeypot → `createLead` → emails. An email failure after the lead is saved is logged and the route still returns ok (§8)
 - Email in dev → without `RESEND_API_KEY`, `lib/email.ts` logs instead of sending (production throws); without a contact email, `NewLeadEmail` is skipped with a logged error (§8, §12)
 - Email styling → `src/emails/theme.ts` holds inline styles + hex equivalents of the §7 tokens; email clients can't read CSS vars (scoped exception to rule 11) (§7, §8)
+- Test data → `pnpm seed:test` / `pnpm seed:test:clean` (`scripts/seed-test-data.ts`): 12 posts (10 in ai-agents, so it paginates) + 3 case studies + 1 author + 3 generated covers; markers: slug `test-`, tag `test-data`, alt `[test data]`; must be cleaned before a phase is ticked (§10 Phase 3)
+- `payload run` args → only positional args reach the script (flags like `--clean` are silently dropped), so scripts take `clean`, not `--clean` (§4)
 - Globals revalidation → `revalidateGlobals.ts` afterChange on all 3 globals calls `revalidatePath('/', 'layout')`, honouring `disableRevalidate` (human decision; spec had no hook) (§5.9)
 - Header/footer data → `getSiteConfig()` in `lib/queries/globals.ts` merges site-settings + navigation over `site.ts`; socials render as text links (lucide 1.x has no brand icons) (§5.9, §3.2)
 - Reduced motion (CSS) → one `prefers-reduced-motion` rule in globals.css makes all CSS animations/transitions instant (shadcn sheet/accordion, hovers) (§6.5)
