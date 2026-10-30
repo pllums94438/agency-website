@@ -10,8 +10,8 @@ The agency name is **TBD**. Never hardcode the name, logo text, email or domain;
 Mark a phase done only when every acceptance item in §10 passes.
 - [ ] Phase 0: Content & design inputs (human task) ← current
 - [x] Phase 1: Foundation
-- [ ] Phase 2: Static pages (no animation) ← next
-- [ ] Phase 3: Blog & case studies
+- [x] Phase 2: Static pages (no animation)
+- [ ] Phase 3: Blog & case studies ← next
 - [ ] Phase 4: Motion layer
 - [ ] Phase 5: 3D hero
 - [ ] Phase 6: Performance, accessibility, testing
@@ -120,6 +120,7 @@ One line per decision, with the spec section it lives in.
 - Neon Postgres → `DATABASE_URL` (pooled) for the app, `DATABASE_URL_DIRECT` for migrations (§2, §12)
 - Node → `>=24.22.1` via nvm (Payload engines requirement); `.nvmrc` = 24 (§2.1)
 - pnpm → pinned to 11.28.9 via `packageManager` (pnpm 12 failed under corepack 0.34); never bump on your own (§2.1)
+- Commit gate → commit only after `pnpm build` succeeds: chain verify and commit with `&&` (never `;`), and never build in parallel with the dev server (human decision) (§14.4)
 - WSL memory → the box has ~3.8 GB RAM: stop `pnpm dev` before `pnpm build` (running both gets the build OOM-killed, exit 137) (§14.4)
 - Repo location → Linux filesystem only (`~/projects/agency-website`), never `/mnt` (§4)
 - Extra files → root tool configs allowed; `src/lib/access.ts` + `src/lib/fields.ts` added (§4)
