@@ -18,6 +18,7 @@ export const blogPage = {
   title: 'Notes from the build',
   description: 'What we learn building AI agents, RAG systems and full-stack web products.',
   categoriesLabel: 'Categories',
+  pagination: { label: 'Pagination', previous: 'Previous', next: 'Next', page: 'Page' },
   allLabel: 'All posts',
   empty: {
     title: 'First posts coming soon',

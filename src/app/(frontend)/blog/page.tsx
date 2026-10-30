@@ -1,17 +1,16 @@
-import { NewspaperIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 
+import { BlogListing } from '@/components/blog/BlogListing';
 import { CategoryNav } from '@/components/blog/CategoryNav';
-import { PostGrid } from '@/components/blog/PostGrid';
-import { EmptyState } from '@/components/sections/shared/EmptyState';
 import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { blogPage } from '@/content/pages';
 import { getCategories, getPosts } from '@/lib/queries/posts';
 
 export const metadata: Metadata = { title: blogPage.eyebrow, description: blogPage.description };
 
+// §3.1: page 1 of the blog; later pages live at /blog/page/[n].
 export default async function BlogPage() {
-  const [categories, { posts }] = await Promise.all([getCategories(), getPosts(1)]);
+  const [categories, { posts, totalPages }] = await Promise.all([getCategories(), getPosts(1)]);
 
   return (
     <>
@@ -22,13 +21,13 @@ export default async function BlogPage() {
       >
         <CategoryNav categories={categories} />
       </PageHeader>
-      <section className="container-page py-16 md:py-24">
-        {posts.length > 0 ? (
-          <PostGrid posts={posts} />
-        ) : (
-          <EmptyState icon={NewspaperIcon} {...blogPage.empty} />
-        )}
-      </section>
+      <BlogListing
+        posts={posts}
+        basePath="/blog"
+        page={1}
+        totalPages={totalPages}
+        empty={blogPage.empty}
+      />
     </>
   );
 }

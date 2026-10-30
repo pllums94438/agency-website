@@ -1,10 +1,8 @@
-import { NewspaperIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { BlogListing } from '@/components/blog/BlogListing';
 import { CategoryNav } from '@/components/blog/CategoryNav';
-import { PostGrid } from '@/components/blog/PostGrid';
-import { EmptyState } from '@/components/sections/shared/EmptyState';
 import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { blogPage } from '@/content/pages';
 import { getCategories, getCategoryBySlug, getPosts } from '@/lib/queries/posts';
@@ -25,12 +23,12 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     : {};
 }
 
-// §3.1: unpaginated until a category has more than 9 posts (A20). Posts arrive in Phase 3.
+// §3.1 / A20: unpaginated until the category has more than 9 posts, then /page/[n] like /blog.
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
   const [category, categories] = await Promise.all([getCategoryBySlug(slug), getCategories()]);
   if (!category) notFound();
-  const { posts } = await getPosts(1, category.id);
+  const { posts, totalPages } = await getPosts(1, category.id);
 
   return (
     <>
@@ -41,13 +39,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       >
         <CategoryNav categories={categories} active={category.slug} />
       </PageHeader>
-      <section className="container-page py-16 md:py-24">
-        {posts.length > 0 ? (
-          <PostGrid posts={posts} />
-        ) : (
-          <EmptyState icon={NewspaperIcon} {...blogPage.categoryEmpty} />
-        )}
-      </section>
+      <BlogListing
+        posts={posts}
+        basePath={`/blog/category/${category.slug}`}
+        page={1}
+        totalPages={totalPages}
+        empty={blogPage.categoryEmpty}
+      />
     </>
   );
 }

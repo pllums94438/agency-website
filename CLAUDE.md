@@ -142,6 +142,8 @@ One line per decision, with the spec section it lives in.
 - Media URLs → Payload returns absolute URLs once `serverURL` is set; `mediaImage()` (`src/lib/media.ts`) makes same-origin URLs relative so `next/image` `localPatterns` match; always render uploads through it. `src/lib/site-url.ts` is the single site-origin helper (§5.2, §12)
 - Neon pool → `pg` pool uses `idleTimeoutMillis: 20000`, `connectionTimeoutMillis: 15000`, `keepAlive`; without them Neon's idle drops threw `Connection terminated unexpectedly` and hung requests (§2, §12)
 - Screenshots → `pnpm screenshot` scrolls the page and waits for every image (lazy images otherwise render blank), 120 s navigation timeout for dev cold compiles (§14.4)
+- Category pagination → `/blog/category/[slug]/page/[n]` added (implied by §3.1 "same pattern as /blog", missing from the §4 tree); all list routes share `BlogListing` + `lib/pagination.ts`; `/page/1` → 308 to the base path, malformed/out-of-range `n` → 404 (§3.1, A20)
+- Reserved slug → a post slugged `page` would be shadowed by `/blog/page/[n]`. TODO(spec): add slug validation if editors need it (§3.1, §5.5)
 - Globals revalidation → `revalidateGlobals.ts` afterChange on all 3 globals calls `revalidatePath('/', 'layout')`, honouring `disableRevalidate` (human decision; spec had no hook) (§5.9)
 - Header/footer data → `getSiteConfig()` in `lib/queries/globals.ts` merges site-settings + navigation over `site.ts`; socials render as text links (lucide 1.x has no brand icons) (§5.9, §3.2)
 - Reduced motion (CSS) → one `prefers-reduced-motion` rule in globals.css makes all CSS animations/transitions instant (shadcn sheet/accordion, hovers) (§6.5)
