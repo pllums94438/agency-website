@@ -34,4 +34,12 @@ export const site = {
     { label: 'Contact', href: '/contact' },
     { label: 'Privacy', href: '/privacy' },
   ] as NavLink[],
+  // TODO(spec): founder review
+  notFound: {
+    eyebrow: 'Error 404',
+    title: 'This page took a different route.',
+    body: 'The link may be broken, or the page may have moved. Head back home or tell us what you were looking for.',
+    primary: { label: 'Back to home', href: '/' },
+    secondary: { label: 'Contact us', href: '/contact' },
+  },
 };

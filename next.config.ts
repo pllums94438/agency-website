@@ -7,6 +7,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Mirrors Payload's 3.92.1 blank template. Security headers / CSP (§11) are not assigned to a phase yet.
 const nextConfig: NextConfig = {
+  // Branded 404 for unmatched URLs across both root layouts (R12 decision, app/global-not-found.tsx).
+  experimental: { globalNotFound: true },
   images: {
     localPatterns: [{ pathname: '/api/media/file/**' }],
   },
