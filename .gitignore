@@ -22,3 +22,6 @@ coverage/
 # misc
 .DS_Store
 *.log
+
+# screenshot script output
+screenshots/
