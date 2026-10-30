@@ -204,6 +204,32 @@
   }
 }
 
+/* Decorative backgrounds, tokens only (static in Phase 2). */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@utility mask-fade-radial {
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 30%, transparent 75%);
+}
+
+@utility bg-glow {
+  background-image:
+    radial-gradient(
+      50% 60% at 70% 0%,
+      color-mix(in oklch, var(--color-brand) 22%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      40% 50% at 15% 10%,
+      color-mix(in oklch, var(--color-accent-2) 12%, transparent),
+      transparent
+    );
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

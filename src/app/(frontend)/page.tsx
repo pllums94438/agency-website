@@ -1,12 +1,23 @@
+import { Hero } from '@/components/sections/home/Hero';
+import { TrustStrip } from '@/components/sections/home/TrustStrip';
+import { home } from '@/content/home';
 import { site } from '@/content/site';
+import { getHomeContent } from '@/lib/queries/globals';
+import type { Media } from '@/types/payload-types';
 
-// Phase 1 placeholder hero; Phase 2 builds the §3.2 sections.
-export default function HomePage() {
+export default async function HomePage() {
+  const content = await getHomeContent();
+  const logos = (content.trustLogos ?? [])
+    .map(({ logo }) => logo)
+    .filter((logo): logo is Media => typeof logo === 'object');
+
   return (
-    <section className="container-page py-24 md:py-32">
-      <h1 className="max-w-4xl font-heading text-display font-semibold tracking-tight text-balance">
-        {site.tagline}
-      </h1>
-    </section>
+    <>
+      <Hero
+        headline={content.heroHeadline || site.tagline}
+        subheadline={content.heroSubheadline || home.hero.subheadline}
+      />
+      <TrustStrip logos={logos} />
+    </>
   );
 }
