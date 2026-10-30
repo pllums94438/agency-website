@@ -120,6 +120,7 @@ One line per decision, with the spec section it lives in.
 - Neon Postgres → `DATABASE_URL` (pooled) for the app, `DATABASE_URL_DIRECT` for migrations (§2, §12)
 - Node → `>=24.22.1` via nvm (Payload engines requirement); `.nvmrc` = 24 (§2.1)
 - pnpm → pinned to 11.28.9 via `packageManager` (pnpm 12 failed under corepack 0.34); never bump on your own (§2.1)
+- WSL memory → the box has ~3.8 GB RAM: stop `pnpm dev` before `pnpm build` (running both gets the build OOM-killed, exit 137) (§14.4)
 - Repo location → Linux filesystem only (`~/projects/agency-website`), never `/mnt` (§4)
 - Extra files → root tool configs allowed; `src/lib/access.ts` + `src/lib/fields.ts` added (§4)
 - Install scope → every §2.1 package except the Phase 8 group is installed in Phase 1 (§2.1)
