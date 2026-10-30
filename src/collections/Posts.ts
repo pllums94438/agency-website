@@ -23,6 +23,8 @@ import {
 } from '@/hooks/payload/revalidatePost';
 import { isAdminOrEditor, publishedOrAuthenticated } from '@/lib/access';
 import { seoField } from '@/lib/fields';
+import { codeLanguages } from '@/lib/code';
+import { lexicalText } from '@/lib/lexical';
 import { readingTime } from '@/lib/utils';
 
 // TODO(spec): §5.5 names a callout block but not its fields.
@@ -43,26 +45,6 @@ const Callout: Block = {
     { name: 'content', type: 'textarea', required: true },
   ],
 };
-
-const codeLanguages = {
-  ts: 'TypeScript',
-  tsx: 'TSX',
-  js: 'JavaScript',
-  python: 'Python',
-  bash: 'Bash',
-  json: 'JSON',
-  sql: 'SQL',
-  plaintext: 'Plain text',
-};
-
-// Collects every `text` leaf of a Lexical JSON tree.
-function lexicalText(node: unknown): string {
-  if (!node || typeof node !== 'object') return '';
-  const { text, children, root } = node as { text?: unknown; children?: unknown; root?: unknown };
-  const own = typeof text === 'string' ? text : '';
-  const kids = Array.isArray(children) ? children.map(lexicalText).join(' ') : '';
-  return [own, kids, root ? lexicalText(root) : ''].filter(Boolean).join(' ');
-}
 
 // §5.5
 export const Posts: CollectionConfig = {
@@ -113,7 +95,10 @@ export const Posts: CollectionConfig = {
           BlockquoteFeature(),
           UploadFeature(),
           BlocksFeature({
-            blocks: [CodeBlock({ languages: codeLanguages, defaultLanguage: 'ts' }), Callout],
+            blocks: [
+              CodeBlock({ languages: { ...codeLanguages }, defaultLanguage: 'ts' }),
+              Callout,
+            ],
           }),
           FixedToolbarFeature(),
           InlineToolbarFeature(),

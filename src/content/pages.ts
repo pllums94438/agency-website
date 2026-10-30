@@ -32,6 +32,15 @@ export const blogPage = {
   },
 };
 
+export const blogPost = {
+  back: { label: 'All posts', href: '/blog' },
+  tocTitle: 'On this page',
+  authorLabel: 'Written by',
+  minRead: 'min read',
+  related: { eyebrow: 'Keep reading', title: 'Related posts' },
+  callout: { info: 'Note', warning: 'Warning', tip: 'Tip' },
+};
+
 export const errorPage = {
   eyebrow: 'Something went wrong',
   title: 'This page could not be loaded.',

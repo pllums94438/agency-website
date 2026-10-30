@@ -204,6 +204,21 @@
   }
 }
 
+/* Syntax highlighting (blog CodeBlock): shiki's css-variables theme, aliased to §7 tokens. */
+:root {
+  --shiki-foreground: var(--color-fg);
+  --shiki-background: var(--color-surface);
+  --shiki-token-constant: var(--color-accent-2);
+  --shiki-token-string: var(--color-accent-2);
+  --shiki-token-string-expression: var(--color-accent-2);
+  --shiki-token-comment: var(--color-fg-muted);
+  --shiki-token-keyword: var(--color-brand);
+  --shiki-token-parameter: var(--color-fg);
+  --shiki-token-function: var(--color-brand);
+  --shiki-token-punctuation: var(--color-fg-muted);
+  --shiki-token-link: var(--color-brand);
+}
+
 /* Decorative backgrounds, tokens only (static in Phase 2). */
 @utility bg-grid {
   background-image:
