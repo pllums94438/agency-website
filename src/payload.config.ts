@@ -8,6 +8,7 @@ import sharp from 'sharp';
 import { fileURLToPath } from 'url';
 
 import { site } from '@/content/site';
+import { siteUrl } from '@/lib/site-url';
 
 import { Authors } from './collections/Authors';
 import { CaseStudies } from './collections/CaseStudies';
@@ -48,9 +49,7 @@ const email = process.env.RESEND_API_KEY
   : consoleEmailAdapter;
 
 // Payload uses this for absolute URLs (e.g. password-reset links) and the CSRF allowlist.
-const serverURL =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3000');
+const serverURL = siteUrl;
 
 export default buildConfig({
   serverURL,
@@ -69,7 +68,14 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'types/payload-types.ts'),
   },
   db: postgresAdapter({
-    pool: { connectionString },
+    pool: {
+      connectionString,
+      // Neon drops idle connections (pooler timeout / compute auto-suspend). Release ours first and
+      // fail fast on a stuck connect, so requests never wait on a dead socket.
+      idleTimeoutMillis: 20_000,
+      connectionTimeoutMillis: 15_000,
+      keepAlive: true,
+    },
     // §5.10: push in development only; production applies committed migrations.
     push: process.env.NODE_ENV !== 'production',
     migrationDir: path.resolve(dirname, 'migrations'),

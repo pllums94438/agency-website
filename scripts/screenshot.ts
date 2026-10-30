@@ -40,8 +40,22 @@ let failures = 0;
 for (const width of widths) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   for (const route of targets) {
-    const response = await page.goto(base + route, { waitUntil: 'load' });
+    // Generous timeout: dev cold-compiles routes and optimises each image size on first request.
+    const response = await page.goto(base + route, { waitUntil: 'load', timeout: 120_000 });
     await page.evaluate(() => document.fonts.ready);
+    // Scroll through the page so lazy images load, then wait for every image before capturing.
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight) {
+        window.scrollTo(0, y);
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      window.scrollTo(0, 0);
+      await Promise.all(
+        Array.from(document.images, (img) =>
+          img.complete ? null : new Promise((resolve) => (img.onload = img.onerror = resolve)),
+        ),
+      );
+    });
     // Hide the Next dev-indicator badge so it doesn't cover page content.
     await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
     const overflow = await page.evaluate(

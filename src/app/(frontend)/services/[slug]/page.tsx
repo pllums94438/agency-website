@@ -10,6 +10,7 @@ import { TechStackGrid } from '@/components/sections/services/TechStackGrid';
 import { CtaBanner } from '@/components/sections/shared/CtaBanner';
 import { FaqAccordion } from '@/components/sections/shared/FaqAccordion';
 import { getService, services, serviceTemplate } from '@/content/services';
+import { getCaseStudiesByService } from '@/lib/queries/caseStudies';
 
 interface ServicePageProps {
   params: Promise<{ slug: string }>;
@@ -30,6 +31,7 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
 export default async function ServicePage({ params }: ServicePageProps) {
   const service = getService((await params).slug);
   if (!service) notFound();
+  const related = await getCaseStudiesByService(service.slug);
 
   return (
     <>
@@ -38,8 +40,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
       <Deliverables deliverables={service.deliverables} />
       <TechStackGrid stack={service.techStack} />
       <ServiceProcess steps={service.process} />
-      {/* Phase 3: getCaseStudiesByService(service.slug) */}
-      <RelatedCaseStudies caseStudies={[]} />
+      <RelatedCaseStudies caseStudies={related} />
       <FaqAccordion
         eyebrow={serviceTemplate.faq.eyebrow}
         title={serviceTemplate.faq.title}

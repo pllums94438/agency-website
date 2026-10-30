@@ -9,12 +9,18 @@ import { TrustStrip } from '@/components/sections/home/TrustStrip';
 import { CtaBanner } from '@/components/sections/shared/CtaBanner';
 import { home } from '@/content/home';
 import { site } from '@/content/site';
+import { getFeaturedCaseStudies } from '@/lib/queries/caseStudies';
 import { getHomeContent } from '@/lib/queries/globals';
+import { getLatestPosts } from '@/lib/queries/posts';
 import type { Media } from '@/types/payload-types';
 
 // §3.2 sections 1–9; the footer (10) comes from the layout.
 export default async function HomePage() {
-  const content = await getHomeContent();
+  const [content, caseStudies, posts] = await Promise.all([
+    getHomeContent(),
+    getFeaturedCaseStudies(3),
+    getLatestPosts(3),
+  ]);
   const logos = (content.trustLogos ?? [])
     .map(({ logo }) => logo)
     .filter((logo): logo is Media => typeof logo === 'object');
@@ -29,11 +35,9 @@ export default async function HomePage() {
       <Services />
       <Process />
       <AiCapabilities />
-      {/* Phase 3: getFeaturedCaseStudies() */}
-      <FeaturedWork caseStudies={[]} />
+      <FeaturedWork caseStudies={caseStudies} />
       <Stats stats={content.stats ?? []} />
-      {/* Phase 3: getLatestPosts(3) */}
-      <LatestPosts posts={[]} />
+      <LatestPosts posts={posts} />
       <CtaBanner />
     </>
   );

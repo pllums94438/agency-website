@@ -6,13 +6,12 @@ import { EmptyState } from '@/components/sections/shared/EmptyState';
 import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { CaseStudyCard } from '@/components/work/CaseStudyCard';
 import { workPage } from '@/content/pages';
-import type { CaseStudy } from '@/types/payload-types';
+import { getCaseStudies } from '@/lib/queries/caseStudies';
 
 export const metadata: Metadata = { title: workPage.title, description: workPage.description };
 
-export default function WorkPage() {
-  // Phase 3: getCaseStudies()
-  const caseStudies: CaseStudy[] = [];
+export default async function WorkPage() {
+  const caseStudies = await getCaseStudies();
 
   return (
     <>

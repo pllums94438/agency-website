@@ -1,6 +1,7 @@
 import Image from 'next/image';
 
 import { home } from '@/content/home';
+import { mediaImage } from '@/lib/media';
 import type { Media } from '@/types/payload-types';
 
 interface TrustStripProps {
@@ -18,19 +19,20 @@ export function TrustStrip({ logos }: TrustStripProps) {
         </p>
         {logos.length > 0 ? (
           <ul className="flex flex-wrap items-center gap-x-10 gap-y-6">
-            {logos.map((logo) =>
-              logo.url ? (
-                <li key={logo.id}>
+            {logos.map((doc) => {
+              const logo = mediaImage(doc);
+              return logo ? (
+                <li key={doc.id}>
                   <Image
-                    src={logo.url}
+                    src={logo.src}
                     alt={logo.alt}
-                    width={logo.width ?? 120}
-                    height={logo.height ?? 40}
+                    width={logo.width}
+                    height={logo.height}
                     className="h-8 w-auto opacity-70 grayscale"
                   />
                 </li>
-              ) : null,
-            )}
+              ) : null;
+            })}
           </ul>
         ) : (
           <ul className="flex flex-wrap items-center gap-x-8 gap-y-3 font-heading text-base font-medium tracking-tight text-fg/70 md:text-lg">

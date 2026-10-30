@@ -7,8 +7,7 @@ import { PostGrid } from '@/components/blog/PostGrid';
 import { EmptyState } from '@/components/sections/shared/EmptyState';
 import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { blogPage } from '@/content/pages';
-import { getCategories, getCategoryBySlug } from '@/lib/queries/posts';
-import type { Post } from '@/types/payload-types';
+import { getCategories, getCategoryBySlug, getPosts } from '@/lib/queries/posts';
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -31,8 +30,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
   const [category, categories] = await Promise.all([getCategoryBySlug(slug), getCategories()]);
   if (!category) notFound();
-  // Phase 3: getPostsByCategory(category.id)
-  const posts: Post[] = [];
+  const { posts } = await getPosts(1, category.id);
 
   return (
     <>

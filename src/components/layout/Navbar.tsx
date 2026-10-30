@@ -5,10 +5,12 @@ import Link from 'next/link';
 import { MobileMenu } from '@/components/layout/MobileMenu';
 import { Button } from '@/components/ui/button';
 import { site } from '@/content/site';
+import { mediaImage } from '@/lib/media';
 import { getSiteConfig } from '@/lib/queries/globals';
 
 export async function Navbar() {
-  const { name, logo, headerLinks, announcement } = await getSiteConfig();
+  const { name, logo: logoDoc, headerLinks, announcement } = await getSiteConfig();
+  const logo = mediaImage(logoDoc);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/80 backdrop-blur-md">
@@ -37,12 +39,12 @@ export async function Navbar() {
           href="/"
           className="flex items-center gap-2 font-heading text-lg font-semibold tracking-tight"
         >
-          {logo?.url ? (
+          {logo ? (
             <Image
-              src={logo.url}
+              src={logo.src}
               alt={logo.alt || name}
-              width={logo.width ?? 120}
-              height={logo.height ?? 32}
+              width={logo.width}
+              height={logo.height}
               className="h-7 w-auto"
               priority
             />

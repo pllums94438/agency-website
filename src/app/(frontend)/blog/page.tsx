@@ -6,15 +6,12 @@ import { PostGrid } from '@/components/blog/PostGrid';
 import { EmptyState } from '@/components/sections/shared/EmptyState';
 import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { blogPage } from '@/content/pages';
-import { getCategories } from '@/lib/queries/posts';
-import type { Post } from '@/types/payload-types';
+import { getCategories, getPosts } from '@/lib/queries/posts';
 
 export const metadata: Metadata = { title: blogPage.eyebrow, description: blogPage.description };
 
 export default async function BlogPage() {
-  const categories = await getCategories();
-  // Phase 3: getPosts({ page: 1 }) with 9 per page and /blog/page/[n].
-  const posts: Post[] = [];
+  const [categories, { posts }] = await Promise.all([getCategories(), getPosts(1)]);
 
   return (
     <>
