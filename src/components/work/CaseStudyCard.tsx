@@ -1,0 +1,62 @@
+import { ArrowUpRightIcon } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+
+import { services } from '@/content/services';
+import { mediaImage } from '@/lib/media';
+import type { CaseStudy } from '@/types/payload-types';
+
+interface CaseStudyCardProps {
+  caseStudy: CaseStudy;
+}
+
+const serviceTitle = (slug: string) => services.find((s) => s.slug === slug)?.title ?? slug;
+
+export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
+  const cover = mediaImage(caseStudy.coverImage, 'card');
+
+  return (
+    <Link
+      href={`/work/${caseStudy.slug}`}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface/40 transition-colors hover:border-brand/50"
+    >
+      <div className="relative aspect-[16/10] overflow-hidden bg-surface">
+        {cover && (
+          <Image
+            src={cover.src}
+            alt={cover.alt}
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-6">
+        {caseStudy.client && (
+          <p className="font-mono text-xs tracking-[0.15em] text-fg-muted uppercase">
+            {caseStudy.client}
+          </p>
+        )}
+        <h3 className="mt-2 font-heading text-xl font-semibold tracking-tight">
+          {caseStudy.title}
+        </h3>
+        <p className="mt-2 line-clamp-3 flex-1 text-sm text-pretty text-fg-muted">
+          {caseStudy.summary}
+        </p>
+        <div className="mt-6 flex items-center justify-between gap-4">
+          <ul className="flex flex-wrap gap-2">
+            {caseStudy.service?.map((slug) => (
+              <li
+                key={slug}
+                className="rounded-full border border-border px-2.5 py-0.5 text-xs text-fg-muted"
+              >
+                {serviceTitle(slug)}
+              </li>
+            ))}
+          </ul>
+          <ArrowUpRightIcon className="size-4 shrink-0 text-fg-muted" aria-hidden="true" />
+        </div>
+      </div>
+    </Link>
+  );
+}
