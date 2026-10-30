@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload';
 
+import { revalidateGlobalsAfterChange } from '@/hooks/payload/revalidateGlobals';
 import { anyone, isAdmin } from '@/lib/access';
 import { socialsField } from '@/lib/fields';
 
@@ -7,6 +8,7 @@ import { socialsField } from '@/lib/fields';
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   access: { read: anyone, update: isAdmin },
+  hooks: { afterChange: [revalidateGlobalsAfterChange] },
   fields: [
     { name: 'siteName', type: 'text' },
     { name: 'tagline', type: 'text' },

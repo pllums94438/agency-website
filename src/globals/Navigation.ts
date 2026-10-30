@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload';
 
+import { revalidateGlobalsAfterChange } from '@/hooks/payload/revalidateGlobals';
 import { anyone, isAdmin } from '@/lib/access';
 import { linkFields } from '@/lib/fields';
 
@@ -7,6 +8,7 @@ import { linkFields } from '@/lib/fields';
 export const Navigation: GlobalConfig = {
   slug: 'navigation',
   access: { read: anyone, update: isAdmin },
+  hooks: { afterChange: [revalidateGlobalsAfterChange] },
   fields: [
     { name: 'headerLinks', type: 'array', fields: linkFields },
     {

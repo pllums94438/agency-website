@@ -42,6 +42,8 @@ for (const width of widths) {
   for (const route of targets) {
     const response = await page.goto(base + route, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
+    // Hide the Next dev-indicator badge so it doesn't cover page content.
+    await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );

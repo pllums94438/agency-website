@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { SkipLink } from '@/components/layout/SkipLink';
 import { NotFoundContent } from '@/components/sections/shared/NotFoundContent';
 import { site } from '@/content/site';
 import { fontVariables } from '@/lib/fonts';
@@ -19,8 +20,9 @@ export default function GlobalNotFound() {
   return (
     <html lang="en" data-theme="dark" className={fontVariables}>
       <body className="flex min-h-dvh flex-col">
+        <SkipLink />
         <Navbar />
-        <main className="flex-1">
+        <main id="main" className="flex-1">
           <NotFoundContent />
         </main>
         <Footer />

@@ -1,11 +1,13 @@
 import type { GlobalConfig } from 'payload';
 
+import { revalidateGlobalsAfterChange } from '@/hooks/payload/revalidateGlobals';
 import { anyone, isAdmin } from '@/lib/access';
 
 // §5.9
 export const HomeContent: GlobalConfig = {
   slug: 'home-content',
   access: { read: anyone, update: isAdmin },
+  hooks: { afterChange: [revalidateGlobalsAfterChange] },
   fields: [
     {
       name: 'trustLogos',

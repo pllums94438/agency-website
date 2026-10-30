@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { SkipLink } from '@/components/layout/SkipLink';
 import { site } from '@/content/site';
 import { fontVariables } from '@/lib/fonts';
 import { SmoothScrollProvider } from '@/providers/SmoothScrollProvider';
@@ -23,9 +24,12 @@ export default function FrontendLayout({ children }: FrontendLayoutProps) {
   return (
     <html lang="en" data-theme="dark" className={fontVariables}>
       <body className="flex min-h-dvh flex-col">
+        <SkipLink />
         <SmoothScrollProvider>
           <Navbar />
-          <main className="flex-1">{children}</main>
+          <main id="main" className="flex-1">
+            {children}
+          </main>
           <Footer />
         </SmoothScrollProvider>
       </body>
