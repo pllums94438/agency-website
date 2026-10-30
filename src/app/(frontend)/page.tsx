@@ -1,3 +1,4 @@
+import { AiCapabilities } from '@/components/sections/home/AiCapabilities';
 import { Hero } from '@/components/sections/home/Hero';
 import { Process } from '@/components/sections/home/Process';
 import { Services } from '@/components/sections/home/Services';
@@ -22,6 +23,7 @@ export default async function HomePage() {
       <TrustStrip logos={logos} />
       <Services />
       <Process />
+      <AiCapabilities />
     </>
   );
 }
