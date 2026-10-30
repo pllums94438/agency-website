@@ -48,8 +48,9 @@ for (const width of widths) {
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
     const status = response?.status() ?? 0;
-    // Unknown routes are expected to 404; anything else must be 2xx.
-    const statusOk = route === '/does-not-exist' ? status === 404 : status < 400;
+    // Probe routes (/does-not-exist, any /nope slug) must 404; everything else must be 2xx.
+    const expect404 = /\/(does-not-exist|nope)$/.test(route);
+    const statusOk = expect404 ? status === 404 : status < 400;
     const ok = overflow <= 0 && statusOk;
     if (!ok) failures++;
     await page.screenshot({ path: `${outDir}/${fileName(route, width)}`, fullPage: true });

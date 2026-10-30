@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { CtaBanner } from '@/components/sections/shared/CtaBanner';
-import { SectionHeading } from '@/components/sections/shared/SectionHeading';
+import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { services, serviceTemplate } from '@/content/services';
 import { icons } from '@/lib/icons';
 
@@ -14,12 +14,7 @@ export const metadata: Metadata = { title: eyebrow, description };
 export default function ServicesPage() {
   return (
     <>
-      <section className="relative isolate overflow-hidden border-b border-border">
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-glow" />
-        <div className="container-page py-20 md:py-28">
-          <SectionHeading as="h1" eyebrow={eyebrow} title={title} description={description} />
-        </div>
-      </section>
+      <PageHeader eyebrow={eyebrow} title={title} description={description} />
       <section className="container-page py-16 md:py-24">
         <ul className="flex flex-col gap-4 md:gap-6">
           {services.map((service, index) => {
