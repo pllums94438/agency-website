@@ -51,6 +51,11 @@ export const caseStudyPage = {
   gallery: 'Gallery',
 };
 
+export const preview = {
+  label: 'Preview mode: you are viewing a draft.',
+  exit: 'Exit preview',
+};
+
 export const errorPage = {
   eyebrow: 'Something went wrong',
   title: 'This page could not be loaded.',

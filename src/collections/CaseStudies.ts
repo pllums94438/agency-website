@@ -7,6 +7,7 @@ import {
 } from '@/hooks/payload/revalidateCaseStudy';
 import { isAdminOrEditor, publishedOrAuthenticated } from '@/lib/access';
 import { seoField } from '@/lib/fields';
+import { caseStudyPath, previewUrl } from '@/lib/preview';
 
 // §5.6
 export const CaseStudies: CollectionConfig = {
@@ -16,6 +17,8 @@ export const CaseStudies: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'client', 'featured', '_status'],
+    livePreview: { url: ({ data }) => previewUrl(caseStudyPath(data.slug)) },
+    preview: (doc) => previewUrl(caseStudyPath(doc.slug as string)),
   },
   defaultSort: 'order',
   access: {

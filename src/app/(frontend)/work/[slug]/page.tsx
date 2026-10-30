@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { RichText } from '@/components/blog/RichText';
+import { PreviewBar } from '@/components/preview/PreviewBar';
 import { CtaBanner } from '@/components/sections/shared/CtaBanner';
 import { Button } from '@/components/ui/button';
 import { caseStudyPage } from '@/content/pages';
@@ -58,6 +59,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
 
   return (
     <>
+      {isDraft && <PreviewBar path={`/work/${slug}`} />}
       <article>
         <header className="container-page pt-12 md:pt-20">
           <Link

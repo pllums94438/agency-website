@@ -24,6 +24,7 @@ import {
 import { isAdminOrEditor, publishedOrAuthenticated } from '@/lib/access';
 import { seoField } from '@/lib/fields';
 import { codeLanguages } from '@/lib/code';
+import { postPath, previewUrl } from '@/lib/preview';
 import { lexicalText } from '@/lib/lexical';
 import { readingTime } from '@/lib/utils';
 
@@ -54,6 +55,9 @@ export const Posts: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'author', '_status', 'publishedAt'],
+    // §5.5: live preview + Preview button both go through /api/preview (draft mode).
+    livePreview: { url: ({ data }) => previewUrl(postPath(data.slug)) },
+    preview: (doc) => previewUrl(postPath(doc.slug as string)),
   },
   access: {
     read: publishedOrAuthenticated,

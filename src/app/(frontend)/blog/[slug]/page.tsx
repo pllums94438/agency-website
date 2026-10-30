@@ -9,6 +9,7 @@ import { AuthorCard } from '@/components/blog/AuthorCard';
 import { PostGrid } from '@/components/blog/PostGrid';
 import { RichText } from '@/components/blog/RichText';
 import { TableOfContents } from '@/components/blog/TableOfContents';
+import { PreviewBar } from '@/components/preview/PreviewBar';
 import { CtaBanner } from '@/components/sections/shared/CtaBanner';
 import { SectionHeading } from '@/components/sections/shared/SectionHeading';
 import { blogPost } from '@/content/pages';
@@ -51,6 +52,7 @@ export default async function PostPage({ params }: PostPageProps) {
 
   return (
     <>
+      {isDraft && <PreviewBar path={`/blog/${slug}`} />}
       <article>
         <header className="container-page pt-12 md:pt-20">
           <Link
