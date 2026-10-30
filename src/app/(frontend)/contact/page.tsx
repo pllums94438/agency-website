@@ -1,6 +1,7 @@
 import { ArrowUpRightIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 
+import { ContactForm } from '@/components/forms/ContactForm';
 import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { contact } from '@/content/contact';
 import { getSiteConfig } from '@/lib/queries/globals';
@@ -9,7 +10,7 @@ const { eyebrow, title, description } = contact.header;
 
 export const metadata: Metadata = { title: eyebrow, description };
 
-// §3.1: contact form + booking link. The form (§8) is added in the next step.
+// §3.1: contact form (§8) + booking link.
 export default async function ContactPage() {
   const { email, bookingUrl } = await getSiteConfig();
   const { aside } = contact;
@@ -18,7 +19,9 @@ export default async function ContactPage() {
     <>
       <PageHeader eyebrow={eyebrow} title={title} description={description} />
       <section className="container-page grid gap-12 py-16 md:py-24 lg:grid-cols-12">
-        <div className="lg:col-span-7" id="contact-form" />
+        <div className="lg:col-span-7">
+          <ContactForm />
+        </div>
         <aside className="flex flex-col gap-6 lg:col-span-5">
           {bookingUrl && (
             <a

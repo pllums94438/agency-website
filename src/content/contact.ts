@@ -49,6 +49,15 @@ export const contact = {
       exploring: 'Just exploring',
     },
     otherService: 'Something else',
+    validation: {
+      name: 'Please enter your name.',
+      email: 'Please enter a valid email address.',
+      service: 'Please choose a service.',
+      budget: 'Please choose a budget range.',
+      timeline: 'Please choose a timeline.',
+      message: 'Please tell us a little more (at least 10 characters).',
+      tooLong: 'This is too long.',
+    },
     submit: 'Send message',
     submitting: 'Sending…',
     errors: {

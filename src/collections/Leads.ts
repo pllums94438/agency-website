@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 
 import { serviceOptions } from '@/content/services';
 import { isAdmin } from '@/lib/access';
+import { BUDGET_OPTIONS, TIMELINE_OPTIONS } from '@/schemas/contact';
 
 // §5.7. Created only server-side via lib/mutations/leads.ts (overrideAccess); no public access.
 // `conversation` is added in Phase 8 by migration (C3).
@@ -30,12 +31,12 @@ export const Leads: CollectionConfig = {
     {
       name: 'budget',
       type: 'select',
-      options: ['<$5k', '$5k–$15k', '$15k–$50k', '$50k+', 'not-sure'],
+      options: [...BUDGET_OPTIONS],
     },
     {
       name: 'timeline',
       type: 'select',
-      options: ['asap', '1-3 months', '3+ months', 'exploring'],
+      options: [...TIMELINE_OPTIONS],
     },
     { name: 'message', type: 'textarea', required: true },
     {
