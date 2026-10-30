@@ -25,7 +25,8 @@ async function categorySlugs(req: PayloadRequest, ids: number[]) {
   return docs.map((c) => c.slug).filter(Boolean);
 }
 
-// §5.5: revalidate concrete paths + route patterns. Calls revalidatePath directly (C13).
+// §5.5: revalidate concrete paths + route patterns (incl. category pagination). Calls
+// revalidatePath directly (C13).
 async function revalidate(
   req: PayloadRequest,
   slugs: (string | null | undefined)[],
@@ -37,6 +38,7 @@ async function revalidate(
   revalidatePath('/blog/page/[n]', 'page');
   revalidatePath('/blog/[slug]', 'page');
   for (const slug of await categorySlugs(req, cats)) revalidatePath(`/blog/category/${slug}`);
+  revalidatePath('/blog/category/[slug]/page/[n]', 'page');
   revalidatePath('/sitemap.xml');
 }
 
