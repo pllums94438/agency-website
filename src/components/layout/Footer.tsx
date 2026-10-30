@@ -7,7 +7,7 @@ export function Footer() {
 
   return (
     <footer className="mt-auto border-t border-border">
-      <div className="container-page flex flex-col gap-6 py-10 text-sm text-muted md:flex-row md:items-center md:justify-between">
+      <div className="container-page flex flex-col gap-6 py-10 text-sm text-fg-muted md:flex-row md:items-center md:justify-between">
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {site.footerLinks.map((link) => (

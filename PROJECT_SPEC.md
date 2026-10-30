@@ -97,6 +97,7 @@ The only packages allowed in `package.json`. Anything else needs approval first 
 | `@payloadcms/db-postgres` | `3.92.1` | Postgres adapter (Drizzle) |
 | `@payloadcms/richtext-lexical` | `3.92.1` | Lexical editor + React renderer/converters |
 | `@payloadcms/storage-s3` | `3.92.1` | R2/S3 media storage (production) |
+| `@payloadcms/email-resend` | `3.92.1` | Payload's own emails (password reset etc.) via Resend (`RESEND_API_KEY`, `EMAIL_FROM`); dev without a key logs emails instead |
 | `@payloadcms/live-preview-react` | `3.92.1` | Live preview in the admin |
 | `graphql` | `^16.14.2` | Required peer of `payload` (must stay 16.x) |
 
@@ -644,8 +645,9 @@ Never animate the same element with both GSAP and Motion.
   - **Ships dark only** until the founder decides.
   - Light tokens are defined under `[data-theme="light"]` so a light theme can be switched on later, but there is no toggle and no theme library.
 - **Tokens** live in `src/styles/globals.css` under `@theme`.
-  - Spec names (canonical): `--color-bg`, `--color-surface`, `--color-fg`, `--color-muted`, `--color-accent`, `--color-accent-2`, `--color-border`, radius scale, spacing scale.
-  - **shadcn variables alias the spec tokens**, never the reverse: `--background: var(--color-bg)`, `--foreground: var(--color-fg)`, `--primary: var(--color-accent)`, `--border: var(--color-border)`, etc.
+  - Spec names (canonical): `--color-bg`, `--color-surface`, `--color-fg`, `--color-fg-muted`, `--color-brand`, `--color-accent-2`, `--color-border`, radius scale, spacing scale.
+  - `--color-brand` and `--color-fg-muted` are named so they don't collide with shadcn's surface-style `muted`/`accent` utilities, which keep shadcn's names.
+  - **shadcn variables alias the spec tokens**, never the reverse: `--background: var(--color-bg)`, `--foreground: var(--color-fg)`, `--primary: var(--color-brand)`, `--border: var(--color-border)`, etc.
   - Change a colour in the spec token only.
   - `components.json` points shadcn at `src/styles/globals.css`.
 - **3D tokens:** `--color-3d-node`, `--color-3d-edge`, `--color-3d-particle` are **hex values** (read by the R3F scene, §6.4).

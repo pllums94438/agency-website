@@ -6,3 +6,4 @@ src/types/payload-types.ts
 src/migrations/
 PROJECT_SPEC.md
 CLAUDE.md
+AGENTS.md

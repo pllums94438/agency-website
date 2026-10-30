@@ -13,7 +13,7 @@ export function Navbar() {
         <Link href="/" className="font-heading text-lg font-semibold tracking-tight">
           {site.name}
         </Link>
-        <ul className="hidden items-center gap-6 text-sm text-muted md:flex">
+        <ul className="hidden items-center gap-6 text-sm text-fg-muted md:flex">
           {site.headerLinks.map((link) => (
             <li key={link.href}>
               <Link href={link.href} className="transition-colors hover:text-fg">

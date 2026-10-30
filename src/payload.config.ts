@@ -1,10 +1,13 @@
 import { postgresAdapter } from '@payloadcms/db-postgres';
+import { resendAdapter } from '@payloadcms/email-resend';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { s3Storage } from '@payloadcms/storage-s3';
 import path from 'path';
-import { buildConfig } from 'payload';
+import { buildConfig, type EmailAdapter } from 'payload';
 import sharp from 'sharp';
 import { fileURLToPath } from 'url';
+
+import { site } from '@/content/site';
 
 import { Authors } from './collections/Authors';
 import { CaseStudies } from './collections/CaseStudies';
@@ -28,7 +31,29 @@ const isMigrating = process.argv.some((arg) => arg === 'migrate' || arg.startsWi
 const connectionString =
   (isMigrating && process.env.DATABASE_URL_DIRECT) || process.env.DATABASE_URL || '';
 
+// Payload's own emails (password reset etc.) go through Resend. Without RESEND_API_KEY
+// (local dev) emails are logged instead, so nothing crashes and Payload doesn't warn.
+const emailFrom = { defaultFromAddress: process.env.EMAIL_FROM || '', defaultFromName: site.name };
+
+const consoleEmailAdapter: EmailAdapter = ({ payload }) => ({
+  name: 'console',
+  ...emailFrom,
+  sendEmail: async (message) => {
+    payload.logger.info(`Email not sent (no RESEND_API_KEY): "${message.subject}" → ${message.to}`);
+  },
+});
+
+const email = process.env.RESEND_API_KEY
+  ? resendAdapter({ apiKey: process.env.RESEND_API_KEY, ...emailFrom })
+  : consoleEmailAdapter;
+
+// Payload uses this for absolute URLs (e.g. password-reset links) and the CSRF allowlist.
+const serverURL =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3000');
+
 export default buildConfig({
+  serverURL,
   admin: {
     user: Users.slug,
     importMap: {
@@ -38,6 +63,7 @@ export default buildConfig({
   collections: [Users, Media, Authors, Categories, Posts, CaseStudies, Leads],
   globals: [SiteSettings, Navigation, HomeContent],
   editor: lexicalEditor(),
+  email,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'types/payload-types.ts'),

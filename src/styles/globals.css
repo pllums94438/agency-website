@@ -103,8 +103,8 @@
   --color-bg: oklch(0.145 0.01 270);
   --color-surface: oklch(0.2 0.012 270);
   --color-fg: oklch(0.97 0.005 270);
-  --color-muted: oklch(0.72 0.015 270);
-  --color-accent: oklch(0.72 0.17 255);
+  --color-fg-muted: oklch(0.72 0.015 270);
+  --color-brand: oklch(0.72 0.17 255);
   --color-accent-2: oklch(0.78 0.15 175);
   --color-border: oklch(1 0 0 / 12%);
   --color-danger: oklch(0.65 0.2 25);
@@ -133,8 +133,8 @@
   --color-bg: oklch(0.985 0.003 270);
   --color-surface: oklch(0.955 0.005 270);
   --color-fg: oklch(0.18 0.01 270);
-  --color-muted: oklch(0.45 0.015 270);
-  --color-accent: oklch(0.52 0.19 260);
+  --color-fg-muted: oklch(0.45 0.015 270);
+  --color-brand: oklch(0.52 0.19 260);
   --color-accent-2: oklch(0.55 0.12 180);
   --color-border: oklch(0 0 0 / 10%);
   --color-danger: oklch(0.55 0.22 25);
@@ -157,25 +157,22 @@
   --card-foreground: var(--color-fg);
   --popover: var(--color-surface);
   --popover-foreground: var(--color-fg);
-  --primary: var(--color-accent);
+  --primary: var(--color-brand);
   --primary-foreground: var(--color-bg);
   --secondary: var(--color-surface);
   --secondary-foreground: var(--color-fg);
   --muted: var(--color-surface);
-  --muted-foreground: var(--color-muted);
+  --muted-foreground: var(--color-fg-muted);
   /* shadcn's "accent" is a subtle hover surface, not the brand accent. */
   --accent: var(--color-surface);
   --accent-foreground: var(--color-fg);
   --destructive: var(--color-danger);
   --border: var(--color-border);
   --input: var(--color-border);
-  --ring: var(--color-accent);
+  --ring: var(--color-brand);
   --radius: var(--radius-lg);
 }
 
-/* TODO(spec): `--color-muted` and `--color-accent` are spec text/brand colours, so they
-   are NOT re-aliased to shadcn's surface-style `muted`/`accent`. shadcn components using
-   `bg-muted`/`bg-accent` therefore get the spec colours; resolve before adding them. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -187,7 +184,9 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-input: var(--input);
