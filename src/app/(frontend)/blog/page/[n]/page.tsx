@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { blogPage } from '@/content/pages';
 import { parsePageParam } from '@/lib/pagination';
 import { getCategories, getPosts } from '@/lib/queries/posts';
+import { buildMetadata } from '@/lib/seo';
 
 interface BlogPageNProps {
   params: Promise<{ n: string }>;
@@ -19,7 +20,12 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: BlogPageNProps): Promise<Metadata> {
   const page = parsePageParam((await params).n);
-  return page ? { title: `${blogPage.eyebrow} · ${blogPage.pagination.page} ${page}` } : {};
+  if (!page) return {};
+  return buildMetadata({
+    title: `${blogPage.eyebrow} · ${blogPage.pagination.page} ${page}`,
+    description: blogPage.description,
+    path: `/blog/page/${page}`,
+  });
 }
 
 // §3.1 / A20: /blog/page/1 → /blog; out-of-range or malformed pages 404.

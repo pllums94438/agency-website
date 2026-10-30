@@ -1,15 +1,16 @@
 import { ArrowUpRightIcon } from 'lucide-react';
-import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { CtaBanner } from '@/components/sections/shared/CtaBanner';
 import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { services, serviceTemplate } from '@/content/services';
 import { icons } from '@/lib/icons';
+import { buildMetadata } from '@/lib/seo';
 
 const { eyebrow, title, description } = serviceTemplate.overview;
 
-export const metadata: Metadata = { title: eyebrow, description };
+export const generateMetadata = () =>
+  buildMetadata({ title: eyebrow, description, path: '/services' });
 
 export default function ServicesPage() {
   return (

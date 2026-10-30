@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 
 import { RichText } from '@/components/blog/RichText';
 import { PreviewBar } from '@/components/preview/PreviewBar';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { CtaBanner } from '@/components/sections/shared/CtaBanner';
 import { Button } from '@/components/ui/button';
 import { caseStudyPage } from '@/content/pages';
@@ -14,6 +15,7 @@ import { services } from '@/content/services';
 import { mediaImage } from '@/lib/media';
 import { getAllPublishedCaseStudies, getCaseStudyBySlug } from '@/lib/queries/caseStudies';
 import { cn } from '@/lib/utils';
+import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo';
 
 interface CaseStudyPageProps {
   params: Promise<{ slug: string }>;
@@ -28,10 +30,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: CaseStudyPageProps): Promise<Metadata> {
   const caseStudy = await getCaseStudyBySlug((await params).slug);
   if (!caseStudy) return {};
-  return {
+  return buildMetadata({
     title: caseStudy.seo?.metaTitle || caseStudy.title,
     description: caseStudy.seo?.metaDescription || caseStudy.summary,
-  };
+    path: `/work/${caseStudy.slug}`,
+    image: caseStudy.seo?.ogImage || caseStudy.coverImage,
+  });
 }
 
 const RESULT_COLUMNS: Record<number, string> = {
@@ -59,6 +63,13 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: 'Work', path: '/work' },
+          { name: caseStudy.title, path: `/work/${caseStudy.slug}` },
+        ])}
+      />
       {isDraft && <PreviewBar path={`/work/${slug}`} />}
       <article>
         <header className="container-page pt-12 md:pt-20">

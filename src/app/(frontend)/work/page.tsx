@@ -1,5 +1,4 @@
 import { FolderOpenIcon } from 'lucide-react';
-import type { Metadata } from 'next';
 
 import { CtaBanner } from '@/components/sections/shared/CtaBanner';
 import { EmptyState } from '@/components/sections/shared/EmptyState';
@@ -7,8 +6,10 @@ import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { CaseStudyCard } from '@/components/work/CaseStudyCard';
 import { workPage } from '@/content/pages';
 import { getCaseStudies } from '@/lib/queries/caseStudies';
+import { buildMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = { title: workPage.title, description: workPage.description };
+export const generateMetadata = () =>
+  buildMetadata({ title: workPage.title, description: workPage.description, path: '/work' });
 
 export default async function WorkPage() {
   const caseStudies = await getCaseStudies();

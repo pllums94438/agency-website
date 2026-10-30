@@ -9,8 +9,10 @@ import { ServiceProcess } from '@/components/sections/services/ServiceProcess';
 import { TechStackGrid } from '@/components/sections/services/TechStackGrid';
 import { CtaBanner } from '@/components/sections/shared/CtaBanner';
 import { FaqAccordion } from '@/components/sections/shared/FaqAccordion';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { getService, services, serviceTemplate } from '@/content/services';
 import { getCaseStudiesByService } from '@/lib/queries/caseStudies';
+import { breadcrumbJsonLd, buildMetadata, faqJsonLd } from '@/lib/seo';
 
 interface ServicePageProps {
   params: Promise<{ slug: string }>;
@@ -24,7 +26,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: ServicePageProps): Promise<Metadata> {
   const service = getService((await params).slug);
-  return service ? { title: service.title, description: service.valueProp } : {};
+  if (!service) return {};
+  return buildMetadata({
+    title: service.title,
+    description: service.valueProp,
+    path: `/services/${service.slug}`,
+  });
 }
 
 // §3.3 service page template.
@@ -35,6 +42,14 @@ export default async function ServicePage({ params }: ServicePageProps) {
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: 'Services', path: '/services' },
+          { name: service.title, path: `/services/${service.slug}` },
+        ])}
+      />
+      <JsonLd data={faqJsonLd(service.faq)} />
       <ServiceHero service={service} />
       <Problems problems={service.problems} />
       <Deliverables deliverables={service.deliverables} />

@@ -1,9 +1,8 @@
-import type { Metadata } from 'next';
-
 import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { privacy } from '@/content/privacy';
+import { buildMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = { title: privacy.title };
+export const generateMetadata = () => buildMetadata({ title: privacy.title, path: '/privacy' });
 
 export default function PrivacyPage() {
   return (

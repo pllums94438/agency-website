@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { blogPage } from '@/content/pages';
 import { parsePageParam } from '@/lib/pagination';
 import { getCategories, getCategoryBySlug, getPosts } from '@/lib/queries/posts';
+import { buildMetadata } from '@/lib/seo';
 
 interface CategoryPageNProps {
   params: Promise<{ slug: string; n: string }>;
@@ -30,9 +31,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: CategoryPageNProps): Promise<Metadata> {
   const { slug, n } = await params;
   const [category, page] = [await getCategoryBySlug(slug), parsePageParam(n)];
-  return category && page
-    ? { title: `${category.title} · ${blogPage.pagination.page} ${page}` }
-    : {};
+  if (!category || !page) return {};
+  return buildMetadata({
+    title: `${category.title} · ${blogPage.pagination.page} ${page}`,
+    description: category.description || blogPage.description,
+    path: `/blog/category/${category.slug}/page/${page}`,
+  });
 }
 
 export default async function CategoryPageN({ params }: CategoryPageNProps) {

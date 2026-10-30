@@ -1,14 +1,15 @@
 import { ArrowUpRightIcon } from 'lucide-react';
-import type { Metadata } from 'next';
 
 import { ContactForm } from '@/components/forms/ContactForm';
 import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { contact } from '@/content/contact';
 import { getSiteConfig } from '@/lib/queries/globals';
+import { buildMetadata } from '@/lib/seo';
 
 const { eyebrow, title, description } = contact.header;
 
-export const metadata: Metadata = { title: eyebrow, description };
+export const generateMetadata = () =>
+  buildMetadata({ title: eyebrow, description, path: '/contact' });
 
 // §3.1: contact form (§8) + booking link.
 export default async function ContactPage() {

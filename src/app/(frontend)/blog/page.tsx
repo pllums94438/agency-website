@@ -1,12 +1,12 @@
-import type { Metadata } from 'next';
-
 import { BlogListing } from '@/components/blog/BlogListing';
 import { CategoryNav } from '@/components/blog/CategoryNav';
 import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { blogPage } from '@/content/pages';
 import { getCategories, getPosts } from '@/lib/queries/posts';
+import { buildMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = { title: blogPage.eyebrow, description: blogPage.description };
+export const generateMetadata = () =>
+  buildMetadata({ title: blogPage.eyebrow, description: blogPage.description, path: '/blog' });
 
 // §3.1: page 1 of the blog; later pages live at /blog/page/[n].
 export default async function BlogPage() {

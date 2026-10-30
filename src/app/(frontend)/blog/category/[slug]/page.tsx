@@ -6,6 +6,7 @@ import { CategoryNav } from '@/components/blog/CategoryNav';
 import { PageHeader } from '@/components/sections/shared/PageHeader';
 import { blogPage } from '@/content/pages';
 import { getCategories, getCategoryBySlug, getPosts } from '@/lib/queries/posts';
+import { buildMetadata } from '@/lib/seo';
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -18,9 +19,12 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const category = await getCategoryBySlug((await params).slug);
-  return category
-    ? { title: category.title, description: category.description || blogPage.description }
-    : {};
+  if (!category) return {};
+  return buildMetadata({
+    title: category.title,
+    description: category.description || blogPage.description,
+    path: `/blog/category/${category.slug}`,
+  });
 }
 
 // §3.1 / A20: unpaginated until the category has more than 9 posts, then /page/[n] like /blog.

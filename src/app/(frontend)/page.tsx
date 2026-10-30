@@ -12,7 +12,11 @@ import { site } from '@/content/site';
 import { getFeaturedCaseStudies } from '@/lib/queries/caseStudies';
 import { getHomeContent } from '@/lib/queries/globals';
 import { getLatestPosts } from '@/lib/queries/posts';
+import { buildMetadata } from '@/lib/seo';
 import type { Media } from '@/types/payload-types';
+
+// Home: no page title, so the layout default (site name) applies (§9).
+export const generateMetadata = () => buildMetadata({ path: '/' });
 
 // §3.2 sections 1–9; the footer (10) comes from the layout.
 export default async function HomePage() {

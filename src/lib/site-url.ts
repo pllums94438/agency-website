@@ -5,6 +5,6 @@ export const siteUrl = (
   (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3000')
 ).replace(/\/$/, '');
 
-/** Absolute URL for a site path. */
+/** Absolute URL for a site path; already-absolute URLs (e.g. S3 media) pass through. */
 export const absoluteUrl = (path: string) =>
-  `${siteUrl}${path.startsWith('/') ? path : `/${path}`}`;
+  /^https?:\/\//.test(path) ? path : `${siteUrl}${path.startsWith('/') ? path : `/${path}`}`;
