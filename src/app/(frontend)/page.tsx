@@ -1,4 +1,6 @@
 import { Hero } from '@/components/sections/home/Hero';
+import { Process } from '@/components/sections/home/Process';
+import { Services } from '@/components/sections/home/Services';
 import { TrustStrip } from '@/components/sections/home/TrustStrip';
 import { home } from '@/content/home';
 import { site } from '@/content/site';
@@ -18,6 +20,8 @@ export default async function HomePage() {
         subheadline={content.heroSubheadline || home.hero.subheadline}
       />
       <TrustStrip logos={logos} />
+      <Services />
+      <Process />
     </>
   );
 }
