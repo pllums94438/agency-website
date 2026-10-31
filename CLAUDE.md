@@ -163,6 +163,10 @@ One line per decision, with the spec section it lives in.
 - @types/node → bumped to `^24.19.2` to match the Node 24 runtime (human decision) (§2.1)
 - React Email → `@react-email/components` (deprecated) replaced by `react-email@^6.11.6`; import components + `render` from `react-email` (human decision) (§2.1, §8)
 - Peer warnings → known and accepted: eslint-plugin-import/jsx-a11y/react declare `eslint ≤9` (they work on 10); vite 8's optional `esbuild` peer resolves 0.25.12 (vitest works). pnpm prints these only on `pnpm add` (§2.1)
+- html.js gate → a plain `<script id="js-gate">` in the `(frontend)` layout `<head>` (`src/lib/js-gate.ts`); React 19 renders the constant verbatim, so no `dangerouslySetInnerHTML`. `next/script` `beforeInteractive` was rejected: in the App Router it queues inline code in `<body>` (`self.__next_s`) until Next's runtime loads, i.e. after first paint. `<html suppressHydrationWarning>` for the added class (§6.5, C5)
+- Lenis → `SmoothScrollProvider` uses `gsap.matchMedia('(prefers-reduced-motion: no-preference)')`, not the hook (the hook reads `false` during hydration and briefly created Lenis); `anchors: true` honours each target's `scroll-margin-top`; scroll reset skipped on first render (hash links/restoration) (§6.3, R7)
+- gsap.matchMedia → with a conditions object the callback runs only when a condition matches, so list both `reduce` and `no-preference` (§6.2, §6.5)
+- Hero intro → `SplitTextReveal`: masked lines rise (`yPercent`, expo.out, 0.9s), `[data-intro]` items fade up after. Skipped when the SSR headline has been on screen > 800 ms at hydration (would read as a glitch; prod: desktop ~150 ms gap, 4× CPU mobile 660 ms+). `[data-intro]` has a 1s CSS fallback reveal. Split matches browser hyphen breaks (`prepareText` + zero-width delimiter); if the split height still differs it reverts and skips (CLS 0); masks unwrapped on complete (R8, §6.2)
 
 ### Open checks (resolve in Phase 1)
 - [x] ESLint 10 compatibility with `eslint-config-next` 16.4.3: peer is `eslint >=9`; a probe TSX ran every plugin (TS, react, react-hooks, jsx-a11y, @next) with no crashes, although nested plugins still declare `^9` peers

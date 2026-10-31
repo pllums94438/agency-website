@@ -265,6 +265,20 @@ html.js [data-reveal] {
   opacity: 0;
 }
 
+/* Hero intro items (not the LCP headline). If JS never runs the intro (script error, very slow
+   hydration), this fallback shows them after 1s, just past the point where SplitTextReveal skips
+   the intro anyway; the intro cancels it with inline `animation: none`. */
+html.js [data-intro] {
+  opacity: 0;
+  animation: intro-fallback 0s 1s forwards;
+}
+
+@keyframes intro-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
 /* §6.5: CSS-only motion (shadcn sheet/accordion, hover transitions) becomes instant under
    reduced motion. JS animation gets its own reduced-motion branches from Phase 4. */
 @media (prefers-reduced-motion: reduce) {
