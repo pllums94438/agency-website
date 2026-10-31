@@ -297,6 +297,11 @@ html.js [data-intro] {
   }
 }
 
+/* §3.2 section 5: AI diagram highlight layers start hidden; NodeSequence lights them in sequence. */
+html.js :is([data-center-glow], [data-edge-glow], [data-node-glow]) {
+  opacity: 0;
+}
+
 /* §3.2 section 4: pinned Process (desktop). Steps not reached yet are muted; colour only, so
    contrast stays AA. Outside pinned mode every step keeps its full colour. */
 [data-step] :is(h3, [data-step-number]) {

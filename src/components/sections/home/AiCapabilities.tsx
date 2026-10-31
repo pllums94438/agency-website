@@ -1,3 +1,4 @@
+import { NodeSequence } from '@/components/motion/NodeSequence';
 import { SectionHeading } from '@/components/sections/shared/SectionHeading';
 import { home } from '@/content/home';
 import { icons } from '@/lib/icons';
@@ -6,7 +7,8 @@ const SIZE = 400;
 const CENTER = SIZE / 2;
 const RADIUS = 125;
 
-// §3.2 section 5. Static SVG diagram; Phase 4 lights the nodes up in sequence with GSAP.
+// §3.2 section 5. Static SVG diagram; NodeSequence (GSAP) lights the nodes up in sequence on
+// enter. The `data-*-glow` elements are its decorative highlight layers.
 export function AiCapabilities() {
   const { eyebrow, title, description, capabilities, diagramCenter } = home.ai;
   const nodes = capabilities.map((capability, index) => {
@@ -42,7 +44,7 @@ export function AiCapabilities() {
             })}
           </ul>
         </div>
-        <div className="relative mx-auto w-full max-w-md">
+        <NodeSequence className="relative mx-auto w-full max-w-md">
           <div aria-hidden="true" className="absolute inset-0 rounded-full bg-glow blur-2xl" />
           <svg
             viewBox={`0 0 ${SIZE} ${SIZE + 20}`}
@@ -69,7 +71,28 @@ export function AiCapabilities() {
               />
             ))}
             {nodes.map((node) => (
+              <line
+                key={`edge-glow-${node.label}`}
+                data-edge-glow
+                x1={CENTER}
+                y1={CENTER}
+                x2={node.x}
+                y2={node.y}
+                pathLength={100}
+                strokeDasharray={100}
+                className="stroke-brand/70"
+                strokeWidth={1.25}
+              />
+            ))}
+            {nodes.map((node) => (
               <g key={node.label}>
+                <circle
+                  data-node-glow
+                  cx={node.x}
+                  cy={node.y}
+                  r={18}
+                  className="fill-brand/15 stroke-brand/30"
+                />
                 <circle cx={node.x} cy={node.y} r={9} className="fill-surface stroke-brand" />
                 <circle cx={node.x} cy={node.y} r={3} className="fill-brand" />
                 <text
@@ -82,6 +105,13 @@ export function AiCapabilities() {
                 </text>
               </g>
             ))}
+            <circle
+              data-center-glow
+              cx={CENTER}
+              cy={CENTER}
+              r={58}
+              className="fill-brand/10 stroke-brand/20"
+            />
             <circle cx={CENTER} cy={CENTER} r={34} className="fill-surface stroke-brand" />
             <circle cx={CENTER} cy={CENTER} r={44} className="fill-none stroke-brand/30" />
             <text
@@ -93,7 +123,7 @@ export function AiCapabilities() {
               {diagramCenter}
             </text>
           </svg>
-        </div>
+        </NodeSequence>
       </div>
     </section>
   );
