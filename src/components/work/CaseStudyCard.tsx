@@ -8,11 +8,15 @@ import type { CaseStudy } from '@/types/payload-types';
 
 interface CaseStudyCardProps {
   caseStudy: CaseStudy;
+  /** `sizes` for the cover image; defaults to the 3-column grid. */
+  sizes?: string;
 }
+
+const GRID_SIZES = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw';
 
 const serviceTitle = (slug: string) => services.find((s) => s.slug === slug)?.title ?? slug;
 
-export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
+export function CaseStudyCard({ caseStudy, sizes = GRID_SIZES }: CaseStudyCardProps) {
   const cover = mediaImage(caseStudy.coverImage, 'card');
 
   return (
@@ -26,7 +30,7 @@ export function CaseStudyCard({ caseStudy }: CaseStudyCardProps) {
             src={cover.src}
             alt={cover.alt}
             fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            sizes={sizes}
             className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         )}

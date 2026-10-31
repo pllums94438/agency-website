@@ -302,6 +302,26 @@ html.js :is([data-center-glow], [data-edge-glow], [data-node-glow]) {
   opacity: 0;
 }
 
+/* §3.2 section 6: Featured work becomes a horizontal row on desktop when motion is allowed. Set
+   by CSS (gate + media query) so the layout is right at first paint; HorizontalScroll pins the
+   section and moves the row. Native horizontal scrolling is the no-JS fallback. */
+@media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+  html.js [data-hscroll-viewport] {
+    overflow-x: auto;
+  }
+
+  html.js [data-hscroll-viewport] > ul {
+    display: flex;
+    width: max-content;
+    gap: 1.5rem;
+  }
+
+  html.js [data-hscroll-viewport] > ul > li {
+    flex: none;
+    width: min(42vw, 36rem);
+  }
+}
+
 /* §3.2 section 4: pinned Process (desktop). Steps not reached yet are muted; colour only, so
    contrast stays AA. Outside pinned mode every step keeps its full colour. */
 [data-step] :is(h3, [data-step-number]) {
