@@ -15,16 +15,17 @@ import {
   UploadFeature,
   lexicalEditor,
 } from '@payloadcms/richtext-lexical';
-import { slugField, type Block, type CollectionConfig } from 'payload';
+import type { Block, CollectionConfig } from 'payload';
 
 import {
   revalidatePostAfterChange,
   revalidatePostAfterDelete,
 } from '@/hooks/payload/revalidatePost';
 import { isAdminOrEditor, publishedOrAuthenticated } from '@/lib/access';
-import { seoField } from '@/lib/fields';
+import { reservedSlugField, seoField } from '@/lib/fields';
 import { codeLanguages } from '@/lib/code';
 import { postPath, previewUrl } from '@/lib/preview';
+import { RESERVED_SLUGS } from '@/lib/slugs';
 import { lexicalText } from '@/lib/lexical';
 import { readingTime } from '@/lib/utils';
 
@@ -80,7 +81,7 @@ export const Posts: CollectionConfig = {
   },
   fields: [
     { name: 'title', type: 'text', required: true, maxLength: 120 },
-    slugField(),
+    reservedSlugField(RESERVED_SLUGS.posts),
     { name: 'excerpt', type: 'textarea', required: true, maxLength: 220 },
     { name: 'coverImage', type: 'upload', relationTo: 'media', required: true },
     {

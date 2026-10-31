@@ -1,6 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, PayloadRequest } from 'payload';
 
+import { revalidateRoutePattern } from '@/hooks/payload/revalidateRoute';
 import type { Category, Post } from '@/types/payload-types';
 
 type CategoryRef = Post['categories'];
@@ -35,10 +36,10 @@ async function revalidate(
   revalidatePath('/');
   revalidatePath('/blog');
   for (const slug of new Set(slugs.filter(Boolean))) revalidatePath(`/blog/${slug}`);
-  revalidatePath('/blog/page/[n]', 'page');
-  revalidatePath('/blog/[slug]', 'page');
+  revalidateRoutePattern('/blog/page/[n]');
+  revalidateRoutePattern('/blog/[slug]');
   for (const slug of await categorySlugs(req, cats)) revalidatePath(`/blog/category/${slug}`);
-  revalidatePath('/blog/category/[slug]/page/[n]', 'page');
+  revalidateRoutePattern('/blog/category/[slug]/page/[n]');
   revalidatePath('/sitemap.xml');
 }
 

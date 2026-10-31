@@ -1,6 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload';
 
+import { revalidateRoutePattern } from '@/hooks/payload/revalidateRoute';
 import type { CaseStudy } from '@/types/payload-types';
 
 // §5.6: revalidate concrete paths, the detail pattern and related service pages (C13).
@@ -8,7 +9,7 @@ function revalidate(slugs: (string | null | undefined)[], services: CaseStudy['s
   revalidatePath('/');
   revalidatePath('/work');
   for (const slug of new Set(slugs.filter(Boolean))) revalidatePath(`/work/${slug}`);
-  revalidatePath('/work/[slug]', 'page');
+  revalidateRoutePattern('/work/[slug]');
   for (const service of new Set(services.flatMap((s) => s ?? []))) {
     revalidatePath(`/services/${service}`);
   }

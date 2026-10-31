@@ -1,6 +1,32 @@
-import type { Field } from 'payload';
+import { slugField, type Field, type TextField, type TextFieldSingleValidation } from 'payload';
+import { text } from 'payload/shared';
 
-// Payload ships `slugField`, so this file only holds fields shared across collections (§4).
+import { reservedSlugError } from '@/lib/slugs';
+
+// Payload ships `slugField`; this file holds fields shared across collections (§4).
+
+/**
+ * Payload's built-in slug field plus a reserved-word check (§3.1): slugs that clash with a sibling
+ * route (e.g. a post slugged "page" vs /blog/page/[n]) fail with a field error in the admin.
+ */
+export function reservedSlugField(reserved: readonly string[], useAsSlug?: string) {
+  // Reserved-word check first, then Payload's own text validation.
+  const validate: TextFieldSingleValidation = (value, options) => {
+    const reservedResult = reservedSlugError(value, reserved);
+    return reservedResult === true ? text(value, options) : reservedResult;
+  };
+  return slugField({
+    ...(useAsSlug ? { useAsSlug } : {}),
+    overrides: (row) => ({
+      ...row,
+      fields: row.fields.map((field) =>
+        'name' in field && field.name === 'slug' && field.type === 'text'
+          ? ({ ...field, validate } as TextField) // slug is single-valued (no hasMany)
+          : field,
+      ),
+    }),
+  });
+}
 
 // §5.5/§5.6: all optional; pages fall back to title/excerpt/cover.
 export const seoField: Field = {

@@ -1,5 +1,9 @@
 import type { CollectionConfig } from 'payload';
 
+import {
+  revalidateMediaAfterChange,
+  revalidateMediaAfterDelete,
+} from '@/hooks/payload/revalidateRelated';
 import { anyone, isAdminOrEditor } from '@/lib/access';
 
 // §5.2. The 4 MB cap is set globally in payload.config.ts (`upload.limits`).
@@ -11,6 +15,10 @@ export const Media: CollectionConfig = {
     create: isAdminOrEditor,
     update: isAdminOrEditor,
     delete: isAdminOrEditor,
+  },
+  hooks: {
+    afterChange: [revalidateMediaAfterChange],
+    afterDelete: [revalidateMediaAfterDelete],
   },
   upload: {
     mimeTypes: ['image/*'],

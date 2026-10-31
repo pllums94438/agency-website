@@ -11,8 +11,8 @@ Mark a phase done only when every acceptance item in §10 passes.
 - [ ] Phase 0: Content & design inputs (human task) ← current
 - [x] Phase 1: Foundation
 - [x] Phase 2: Static pages (no animation)
-- [ ] Phase 3: Blog & case studies ← next
-- [ ] Phase 4: Motion layer
+- [x] Phase 3: Blog & case studies
+- [ ] Phase 4: Motion layer ← next
 - [ ] Phase 5: 3D hero
 - [ ] Phase 6: Performance, accessibility, testing
 - [ ] Phase 7: Launch
@@ -143,12 +143,15 @@ One line per decision, with the spec section it lives in.
 - Neon pool → `pg` pool uses `idleTimeoutMillis: 20000`, `connectionTimeoutMillis: 15000`, `keepAlive`; without them Neon's idle drops threw `Connection terminated unexpectedly` and hung requests (§2, §12)
 - Screenshots → `pnpm screenshot` scrolls the page and waits for every image (lazy images otherwise render blank), 120 s navigation timeout for dev cold compiles (§14.4)
 - Category pagination → `/blog/category/[slug]/page/[n]` added (implied by §3.1 "same pattern as /blog", missing from the §4 tree); all list routes share `BlogListing` + `lib/pagination.ts`; `/page/1` → 308 to the base path, malformed/out-of-range `n` → 404 (§3.1, A20)
-- Reserved slug → a post slugged `page` would be shadowed by `/blog/page/[n]`. TODO(spec): add slug validation if editors need it (§3.1, §5.5)
+- Reserved slugs → `reservedSlugField()` (`lib/fields.ts`) wraps Payload's `slugField` with a validator from `lib/slugs.ts`: posts reject `page`/`category`, case studies and categories reject `page` (field error in the admin) (human decision) (§3.1, §5)
 - Post rendering → `components/blog/RichText.tsx` wraps Payload's `RichText` with custom converters (heading ids, next/image uploads, internal links, `Code`/`callout` blocks); `CodeBlock` uses shiki `codeToTokens` + a CSS-variables theme (`--shiki-*` alias §7 tokens), so no innerHTML (§11); TOC ids come from `lib/lexical.ts` `createHeadingIds()` shared by converter + `extractToc` (§5.5, §9)
 - Draft mode → `/api/preview` (timing-safe `PREVIEW_SECRET`, same-site path only) enables draft mode; `/api/exit-preview` disables it; post/case-study pages read drafts only when `draftMode().isEnabled` and show `PreviewBar` (+ `RefreshRouteOnSave` client leaf so admin live preview refreshes on save). Admin `livePreview.url` and `preview` both point at `/api/preview` (§5.5, C6, §11)
 - `/api/revalidate` → POST, header `x-revalidate-secret` (timing-safe via `lib/secrets.ts`), body `{ path, type? }` with same-site paths only (§3.1, C13)
 - SEO → every page uses `buildMetadata()` (`src/lib/seo.ts`): canonical, OG, Twitter `summary_large_image`; OG order `seo.ogImage` → cover `og` size → `defaultSeo.ogImage` → `/opengraph-image`. JSON-LD via `components/seo/JsonLd.tsx` (only sanctioned innerHTML, `<` escaped): Organization (layout), Article + BreadcrumbList (posts), BreadcrumbList (case studies, services), FAQPage (services). `app/sitemap.ts`, `app/robots.ts` (§9, §11)
-- `NEXT_PUBLIC_SITE_URL` → required for production builds: without it canonical/OG/sitemap URLs come out relative. Local prod testing uses `http://localhost:3000`. TODO(spec): fail the production build when it is unset (Phase 7) (§9, §12)
+- `NEXT_PUBLIC_SITE_URL` → required in production: `next.config.ts` throws a clear error on a production build/start without it (canonical/OG/sitemap need an absolute origin); dev falls back to `http://localhost:3000` (human decision) (§9, §12)
+- Route-pattern revalidation → `revalidatePath` patterns must include the route group: `revalidateRoutePattern('/blog/[slug]')` (`hooks/payload/revalidateRoute.ts`) calls `revalidatePath('/(frontend)/blog/[slug]', 'page')`. Without the group the pattern matches no page tag and silently does nothing (found via the author-hook check; unit-tested). Concrete paths and `revalidatePath('/', 'layout')` are unaffected (§5.5, R6)
+- Related revalidation → `hooks/payload/revalidateRelated.ts`: authors → every post page; categories → `/`, blog lists + pagination, category pages (old/new slug), every post page, sitemap; media → whole site (`revalidatePath('/', 'layout')`); all honour `disableRevalidate` (human decision) (§5)
+- Security headers / CSP → assigned to Phase 6 (§10 task + acceptance); still per §11 / R4 (human decision) (§10, §11)
 - Globals revalidation → `revalidateGlobals.ts` afterChange on all 3 globals calls `revalidatePath('/', 'layout')`, honouring `disableRevalidate` (human decision; spec had no hook) (§5.9)
 - Header/footer data → `getSiteConfig()` in `lib/queries/globals.ts` merges site-settings + navigation over `site.ts`; socials render as text links (lucide 1.x has no brand icons) (§5.9, §3.2)
 - Reduced motion (CSS) → one `prefers-reduced-motion` rule in globals.css makes all CSS animations/transitions instant (shadcn sheet/accordion, hovers) (§6.5)

@@ -1,4 +1,4 @@
-import { slugField, type CollectionConfig } from 'payload';
+import type { CollectionConfig } from 'payload';
 
 import { serviceOptions } from '@/content/services';
 import {
@@ -6,8 +6,9 @@ import {
   revalidateCaseStudyAfterDelete,
 } from '@/hooks/payload/revalidateCaseStudy';
 import { isAdminOrEditor, publishedOrAuthenticated } from '@/lib/access';
-import { seoField } from '@/lib/fields';
+import { reservedSlugField, seoField } from '@/lib/fields';
 import { caseStudyPath, previewUrl } from '@/lib/preview';
+import { RESERVED_SLUGS } from '@/lib/slugs';
 
 // §5.6
 export const CaseStudies: CollectionConfig = {
@@ -33,7 +34,7 @@ export const CaseStudies: CollectionConfig = {
   },
   fields: [
     { name: 'title', type: 'text', required: true },
-    slugField(),
+    reservedSlugField(RESERVED_SLUGS['case-studies']),
     { name: 'client', type: 'text' },
     { name: 'service', type: 'select', hasMany: true, options: serviceOptions },
     { name: 'summary', type: 'textarea', required: true },

@@ -278,7 +278,9 @@ agency-website/
 │   │   │   │   ├── page.tsx
 │   │   │   │   ├── page/[n]/page.tsx
 │   │   │   │   ├── [slug]/page.tsx
-│   │   │   │   └── category/[slug]/page.tsx
+│   │   │   │   └── category/[slug]/
+│   │   │   │       ├── page.tsx
+│   │   │   │       └── page/[n]/page.tsx   # Category pagination (>9 posts), same pattern as /blog
 │   │   │   ├── about/page.tsx
 │   │   │   ├── contact/page.tsx
 │   │   │   └── privacy/page.tsx
@@ -317,6 +319,7 @@ agency-website/
 │   ├── hooks/payload/
 │   │   ├── revalidatePost.ts
 │   │   ├── revalidateCaseStudy.ts
+│   │   ├── revalidateRelated.ts     # Authors, categories, media: refresh every page that shows them
 │   │   └── embedContent.ts          # Phase 8
 │   │
 │   ├── components/
@@ -435,6 +438,10 @@ All collections use `timestamps: true`.
 - `posts`, `case-studies` (drafts enabled): public read only where `_status === 'published'`.
 - `media`, `authors`, `categories` (no drafts): public read allowed.
 - `users`, `leads`, `conversations`: no public access.
+
+**Revalidation of related content:** `authors`, `categories` and `media` also have `afterChange` + `afterDelete` hooks (`src/hooks/payload/revalidateRelated.ts`, same `context.disableRevalidate` guard as §5.5) that refresh every page showing them: authors → every post page; categories → `/`, the blog lists and pagination, the category pages (old and new slug), every post page and `/sitemap.xml`; media → the whole site.
+
+**Reserved slugs:** slugs that clash with a sibling route fail with a field validation error in the admin: posts reject `page` and `category` (`/blog/page/[n]`, `/blog/category/…`); case studies and categories reject `page`. The list lives in `src/lib/slugs.ts`.
 
 ### 5.1 `users`
 | Field | Type | Notes |
@@ -795,11 +802,13 @@ Tasks:
 - Font subsetting, bundle analysis (`@next/bundle-analyzer`)
 - Playwright tests: every route returns 200, the contact form happy path, nav works on mobile, blog pagination works
 - axe accessibility checks in Playwright
+- Security headers + CSP per §11 in `next.config.ts`: static (non-nonce) frontend CSP and a separate, looser policy for `/admin` and Payload's `/api` routes
 
 Acceptance:
 - [ ] All success-criteria targets in §1 are met
 - [ ] Playwright suite passes in CI
 - [ ] Zero axe violations of severity "serious" or "critical"
+- [ ] All §11 security headers are present on frontend responses; the frontend CSP produces no console violations, static routes stay static, and `/admin` (including live preview) still works under its own policy
 
 ### Phase 7: Launch
 - [ ] Production Postgres (pooled `DATABASE_URL`, `pnpm payload migrate` run), R2/S3 bucket, Resend domain verified
@@ -863,7 +872,7 @@ Acceptance:
 - `/api/revalidate` requires a `REVALIDATE_SECRET` header (external/manual triggers only). `/api/preview` requires `PREVIEW_SECRET`. The Phase 8 cron route requires `CRON_SECRET`.
 - Rate limiting on `/api/contact` and `/api/agent` (fail closed in production, §8).
 - Uploads capped at 4 MB (§5.2).
-- Security headers in `next.config.ts`: `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`.
+- Security headers in `next.config.ts` (built in Phase 6, §10): `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`.
   - **CSP is static (no nonces)**, because nonces force every route dynamic and break §9 static generation.
   - **Frontend policy:**
     - `default-src 'self'`
@@ -883,7 +892,7 @@ Acceptance:
 ```bash
 # .env.example
 # --- Core ---
-NEXT_PUBLIC_SITE_URL=
+NEXT_PUBLIC_SITE_URL=         # absolute origin, e.g. https://example.com; REQUIRED in production (the build fails without it); dev falls back to http://localhost:3000
 PAYLOAD_SECRET=
 DATABASE_URL=                 # pooled connection string (Neon pooler); used by the app
 DATABASE_URL_DIRECT=          # direct (non-pooled) connection string; used by migrations

@@ -1,5 +1,9 @@
 import { slugField, type CollectionConfig } from 'payload';
 
+import {
+  revalidateAuthorAfterChange,
+  revalidateAuthorAfterDelete,
+} from '@/hooks/payload/revalidateRelated';
 import { anyone, isAdminOrEditor } from '@/lib/access';
 import { socialsField } from '@/lib/fields';
 
@@ -13,6 +17,10 @@ export const Authors: CollectionConfig = {
     create: isAdminOrEditor,
     update: isAdminOrEditor,
     delete: isAdminOrEditor,
+  },
+  hooks: {
+    afterChange: [revalidateAuthorAfterChange],
+    afterDelete: [revalidateAuthorAfterDelete],
   },
   fields: [
     { name: 'name', type: 'text', required: true },
