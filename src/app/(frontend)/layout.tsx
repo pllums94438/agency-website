@@ -1,5 +1,6 @@
 import '@/styles/globals.css';
 
+import Script from 'next/script';
 import type { ReactNode } from 'react';
 
 import { Footer } from '@/components/layout/Footer';
@@ -7,7 +8,9 @@ import { Navbar } from '@/components/layout/Navbar';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { fontVariables } from '@/lib/fonts';
+import { JS_GATE_SCRIPT } from '@/lib/js-gate';
 import { buildRootMetadata, organizationJsonLd } from '@/lib/seo';
+import { MotionProvider } from '@/providers/MotionProvider';
 import { SmoothScrollProvider } from '@/providers/SmoothScrollProvider';
 
 // §9: title template `%s | {siteName}` + metadataBase from site-settings / site.ts.
@@ -21,14 +24,18 @@ export default async function FrontendLayout({ children }: FrontendLayoutProps) 
   const organization = await organizationJsonLd();
 
   return (
-    <html lang="en" data-theme="dark" className={fontVariables}>
+    // suppressHydrationWarning: the gate script adds `js` to <html> before hydration (§6.5).
+    <html lang="en" data-theme="dark" className={fontVariables} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col">
+        <Script id="js-gate" strategy="beforeInteractive">
+          {JS_GATE_SCRIPT}
+        </Script>
         <SkipLink />
         <JsonLd data={organization} />
         <SmoothScrollProvider>
           <Navbar />
           <main id="main" className="flex-1">
-            {children}
+            <MotionProvider>{children}</MotionProvider>
           </main>
           <Footer />
         </SmoothScrollProvider>
