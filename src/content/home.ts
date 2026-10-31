@@ -13,6 +13,7 @@ export const home = {
   },
   trust: {
     label: 'Built with',
+    marquee: { pause: 'Pause the scrolling list', play: 'Play the scrolling list' },
     // §1 stacks. Shown when home-content has no trust logos.
     stack: [
       'React',

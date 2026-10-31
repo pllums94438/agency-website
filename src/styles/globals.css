@@ -228,6 +228,21 @@
   background-size: 64px 64px;
 }
 
+@utility mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+/* §3.2 section 2: Marquee loop. Linear and slow on purpose (constant speed, not a §7 token). */
+@theme {
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
 @utility mask-fade-radial {
   mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 30%, transparent 75%);
 }
