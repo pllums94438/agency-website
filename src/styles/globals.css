@@ -297,6 +297,16 @@ html.js [data-intro] {
   }
 }
 
+/* §3.2 section 4: pinned Process (desktop). Steps not reached yet are muted; colour only, so
+   contrast stays AA. Outside pinned mode every step keeps its full colour. */
+[data-step] :is(h3, [data-step-number]) {
+  transition: color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-pinned] [data-step]:not([data-active]) :is(h3, [data-step-number]) {
+  color: var(--color-fg-muted);
+}
+
 /* §6.5: CSS-only motion (shadcn sheet/accordion, hover transitions) becomes instant under
    reduced motion. JS animation gets its own reduced-motion branches from Phase 4. */
 @media (prefers-reduced-motion: reduce) {
