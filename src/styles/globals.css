@@ -278,6 +278,9 @@
    gated elements in. */
 html.js [data-reveal] {
   opacity: 0;
+  /* No-JS fallback: if the bundle never hydrates, show the content anyway. Hydrated reveal
+     components cancel it with inline `animation: none`. */
+  animation: reveal-fallback 0s 2.5s forwards;
 }
 
 /* Hero intro items (not the LCP headline). If JS never runs the intro (script error, very slow
@@ -285,10 +288,10 @@ html.js [data-reveal] {
    the intro anyway; the intro cancels it with inline `animation: none`. */
 html.js [data-intro] {
   opacity: 0;
-  animation: intro-fallback 0s 1s forwards;
+  animation: reveal-fallback 0s 1s forwards;
 }
 
-@keyframes intro-fallback {
+@keyframes reveal-fallback {
   to {
     opacity: 1;
   }
