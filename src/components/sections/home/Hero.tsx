@@ -2,6 +2,7 @@ import { ArrowRightIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import { SplitTextReveal } from '@/components/motion/SplitTextReveal';
+import { HeroSceneLoader } from '@/components/three/HeroSceneLoader';
 import { Button } from '@/components/ui/button';
 import { home } from '@/content/home';
 
@@ -11,7 +12,8 @@ interface HeroProps {
 }
 
 // §3.2 section 1. The headline is the LCP element and stays visible in SSR HTML (R8);
-// SplitTextReveal runs the intro. The 3D scene layers on top in Phase 5.
+// SplitTextReveal runs the intro. The 3D Agent Network (HeroSceneLoader, §6.4) sits behind the
+// text and never takes pointer events.
 export function Hero({ headline, subheadline }: HeroProps) {
   const { eyebrow, primary, secondary } = home.hero;
 
@@ -22,6 +24,7 @@ export function Hero({ headline, subheadline }: HeroProps) {
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-grid mask-fade-radial opacity-60"
       />
+      <HeroSceneLoader />
       <SplitTextReveal className="container-page flex flex-col justify-center py-20 md:min-h-[calc(100svh-4rem)] md:py-28">
         <p
           data-intro

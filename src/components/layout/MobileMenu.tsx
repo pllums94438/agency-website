@@ -1,18 +1,10 @@
 'use client';
 
 import { MenuIcon } from 'lucide-react';
-import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
 import type { NavLink } from '@/content/site';
 
 interface MobileMenuProps {
@@ -21,44 +13,49 @@ interface MobileMenuProps {
   cta: NavLink;
 }
 
-// Client leaf: radix Dialog gives focus trap, Esc to close and aria wiring.
+const importSheet = () => import('@/components/layout/MobileMenuSheet');
+const MobileMenuSheet = dynamic(() => importSheet().then((module) => module.MobileMenuSheet), {
+  ssr: false,
+});
+
+// Mobile nav trigger. The sheet (Radix Dialog) is a separate chunk, fetched when the button is
+// pressed or focused and mounted open on first click, so it stays out of the first-load JS
+// (§10 Phase 5 home JS ceiling).
 export function MobileMenu({ name, links, cta }: MobileMenuProps) {
+  const [open, setOpen] = useState(false);
+  const [requested, setRequested] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const preload = () => void importSheet();
+
   return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="ghost" size="icon-lg" className="md:hidden" aria-label="Open menu">
-          <MenuIcon className="size-5" />
-        </Button>
-      </SheetTrigger>
-      <SheetContent side="right" className="w-full border-border bg-bg sm:max-w-sm">
-        <SheetHeader className="border-b border-border px-6 py-5">
-          <SheetTitle className="font-heading text-lg font-semibold tracking-tight">
-            {name}
-          </SheetTitle>
-          <SheetDescription className="sr-only">Site navigation</SheetDescription>
-        </SheetHeader>
-        <nav aria-label="Mobile" className="flex flex-1 flex-col px-6">
-          <ul className="flex flex-col">
-            {links.map((link) => (
-              <li key={link.href} className="border-b border-border">
-                <SheetClose asChild>
-                  <Link
-                    href={link.href}
-                    className="block py-4 font-heading text-2xl font-medium tracking-tight transition-colors hover:text-brand"
-                  >
-                    {link.label}
-                  </Link>
-                </SheetClose>
-              </li>
-            ))}
-          </ul>
-          <SheetClose asChild>
-            <Button asChild size="cta" className="mt-8 w-full">
-              <Link href={cta.href}>{cta.label}</Link>
-            </Button>
-          </SheetClose>
-        </nav>
-      </SheetContent>
-    </Sheet>
+    <>
+      <Button
+        ref={button}
+        variant="ghost"
+        size="icon-lg"
+        className="md:hidden"
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onPointerDown={preload}
+        onFocus={preload}
+        onClick={() => {
+          setRequested(true);
+          setOpen(true);
+        }}
+      >
+        <MenuIcon className="size-5" />
+      </Button>
+      {requested && (
+        <MobileMenuSheet
+          name={name}
+          links={links}
+          cta={cta}
+          open={open}
+          onOpenChange={setOpen}
+          returnFocus={button}
+        />
+      )}
+    </>
   );
 }

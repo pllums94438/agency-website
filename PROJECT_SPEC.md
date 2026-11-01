@@ -599,7 +599,7 @@ Never animate the same element with both GSAP and Motion.
 - Use `gsap.matchMedia()` for desktop-only effects (pinning and horizontal scroll are desktop-only, `(min-width: 1024px)`).
 - Every ScrollTrigger animation must have a reduced-motion branch (see §6.5).
 - **SplitText on the LCP headline:** the headline must be painted and visible at first paint. Animate only transform or clip/mask on the split lines, never `opacity: 0` on the LCP element, and never wait for JS before showing it.
-- Keep GSAP in small client leaf components so it stays out of shared chunks (home JS budget, Phase 5).
+- Keep GSAP in small client leaf components so it stays out of shared chunks (home JS ceiling, §10 Phase 5).
 
 ### 6.3 Lenis
 
@@ -793,19 +793,21 @@ Acceptance:
 - [ ] On mobile / low tier, the poster image shows and no WebGL context is created
 - [ ] LCP element is the headline or poster, not the canvas
 - [ ] The canvas never blocks clicks on the CTAs
-- [ ] JS bundle for the home page (excluding the lazy 3D chunk) < 200 KB gzipped
+- [ ] The 3D adds 0 KB to the home page's initial JS: all three/R3F/drei/postprocessing code is in the lazy 3D chunk, which low-tier devices never request
+- [ ] Home first-load JS ≤ 300 KB gzipped, excluding the lazy 3D chunk (and, from Phase 8, the lazy chat bundle). Measured as the gzip transfer size of the scripts in the home HTML on a production build. The original < 200 KB target was unreachable on the §2 stack: Next 16 + React 19 alone ship ≈156 KB and the bare 404 page ≈206 KB; a 280 KB ceiling was also out of reach without lazy-loading GSAP, which would weaken the hero intro and Lenis (human decisions, Phase 5)
 
 ### Phase 6: Performance, Accessibility, Testing
 Tasks:
 - Lighthouse pass on Home, a service page, `/blog` and a post
 - Image audit (`next/image`, sizes, priority on the LCP image only)
-- Font subsetting, bundle analysis (`@next/bundle-analyzer`)
+- Font subsetting, bundle analysis (`@next/bundle-analyzer`, or `next analyze`); try to get home first-load JS further below the 300 KB ceiling without weakening the §3.2 motion
 - Playwright tests: every route returns 200, the contact form happy path, nav works on mobile, blog pagination works
 - axe accessibility checks in Playwright
 - Security headers + CSP per §11 in `next.config.ts`: static (non-nonce) frontend CSP and a separate, looser policy for `/admin` and Payload's `/api` routes
 
 Acceptance:
 - [ ] All success-criteria targets in §1 are met
+- [ ] Home first-load JS still ≤ 300 KB gzipped (excluding the lazy 3D and chat chunks) and the 3D still adds 0 KB to it (§10 Phase 5)
 - [ ] Playwright suite passes in CI
 - [ ] Zero axe violations of severity "serious" or "critical"
 - [ ] All §11 security headers are present on frontend responses; the frontend CSP produces no console violations, static routes stay static, and `/admin` (including live preview) still works under its own policy
