@@ -8,6 +8,9 @@ import { workPage } from '@/content/pages';
 import { getCaseStudies } from '@/lib/queries/caseStudies';
 import { buildMetadata } from '@/lib/seo';
 
+// Covers in the first row (up to 3 columns) can be the LCP image, depending on the viewport.
+const EAGER_COVERS = 3;
+
 export const generateMetadata = () =>
   buildMetadata({ title: workPage.title, description: workPage.description, path: '/work' });
 
@@ -24,9 +27,9 @@ export default async function WorkPage() {
       <section className="container-page py-16 md:py-24">
         {caseStudies.length > 0 ? (
           <ul className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
-            {caseStudies.map((caseStudy) => (
+            {caseStudies.map((caseStudy, index) => (
               <li key={caseStudy.id}>
-                <CaseStudyCard caseStudy={caseStudy} />
+                <CaseStudyCard caseStudy={caseStudy} eager={index < EAGER_COVERS} />
               </li>
             ))}
           </ul>

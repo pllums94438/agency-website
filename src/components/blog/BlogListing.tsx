@@ -14,13 +14,16 @@ interface BlogListingProps {
   empty: { title: string; body: string; action?: NavLink };
 }
 
+// Covers in the first row (up to 3 columns) can be the LCP image, depending on the viewport.
+const EAGER_COVERS = 3;
+
 // Shared body of /blog, /blog/page/[n] and the category pages (§3.1).
 export function BlogListing({ posts, basePath, page, totalPages, empty }: BlogListingProps) {
   return (
     <section className="container-page py-16 md:py-24">
       {posts.length > 0 ? (
         <>
-          <PostGrid posts={posts} />
+          <PostGrid posts={posts} eagerCount={EAGER_COVERS} />
           <Pagination basePath={basePath} page={page} totalPages={totalPages} />
         </>
       ) : (

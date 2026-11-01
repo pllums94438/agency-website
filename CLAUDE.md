@@ -12,8 +12,8 @@ Mark a phase done only when every acceptance item in §10 passes.
 - [x] Phase 1: Foundation
 - [x] Phase 2: Static pages (no animation)
 - [x] Phase 3: Blog & case studies
-- [ ] Phase 4: Motion layer ← next
-- [ ] Phase 5: 3D hero
+- [x] Phase 4: Motion layer
+- [ ] Phase 5: 3D hero ← next
 - [ ] Phase 6: Performance, accessibility, testing
 - [ ] Phase 7: Launch
 - [ ] Phase 8: AI agent
@@ -167,6 +167,16 @@ One line per decision, with the spec section it lives in.
 - Lenis → `SmoothScrollProvider` uses `gsap.matchMedia('(prefers-reduced-motion: no-preference)')`, not the hook (the hook reads `false` during hydration and briefly created Lenis); `anchors: true` honours each target's `scroll-margin-top`; scroll reset skipped on first render (hash links/restoration) (§6.3, R7)
 - gsap.matchMedia → with a conditions object the callback runs only when a condition matches, so list both `reduce` and `no-preference` (§6.2, §6.5)
 - Hero intro → `SplitTextReveal`: masked lines rise (`yPercent`, expo.out, 0.9s), `[data-intro]` items fade up after. Skipped when the SSR headline has been on screen > 800 ms at hydration (would read as a glitch; prod: desktop ~150 ms gap, 4× CPU mobile 660 ms+). `[data-intro]` has a 1s CSS fallback reveal. Split matches browser hyphen breaks (`prepareText` + zero-width delimiter); if the split height still differs it reverts and skips (CLS 0); masks unwrapped on complete (R8, §6.2)
+- Phase 4 extra files → `src/lib/{js-gate,counter}.ts`, `src/providers/MotionProvider.tsx`, `components/motion/{StaggerItem,PinnedSteps,NodeSequence,HorizontalScroll}.tsx` + `revealVariants.ts` (shared fade-up/instant variants and the no-JS fallback cancel), beside the §4 wrappers (§4)
+- Reveals → `Reveal`/`Stagger`+`StaggerItem` use `whileInView` with keyframe arrays and no `initial`; `html.js [data-reveal]` hides, with a 2.5s CSS fallback reveal cancelled on hydration (`[data-intro]` 1s). Motion 14: `delayChildren: stagger(0.08)` (`staggerChildren` is deprecated). §3.2 wording kept: Services stagger, Latest posts a single `Reveal` (§3.2, §6.5, C5)
+- Trust marquee → CSS-only loop (40s linear, constant speed: not a §7 token) with a pause/play toggle for WCAG 2.2.2, shown only behind `html.js`; no storage (human decision) (§3.2, §6.5)
+- Pinned sections → built in `gsap.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)')` with `invalidateOnRefresh`. Process pins the section (0.6 viewport per step, human decision), steps reached get `data-active`, others muted by colour only (AA contrast). Featured work: row layout set by CSS (gate + media query, so no shift at hydration; native overflow scroll as no-JS fallback), only the card row pins, centred below the navbar, 1:1 travel (human decision); focusing an off-screen card scrolls to it; section uses `overflow-x: clip` (§3.2, §6.2)
+- GSAP gotchas → Tailwind v4 `scale-*` uses the CSS `scale` property, which multiplies with GSAP transforms: use `[transform:…]` on GSAP targets. GSAP rounds px values (`autoRound`): SVG line draws use `pathLength={100}`, not 1 (§6.2)
+- Counters → value is numeric in the schema; `lib/counter.ts` keeps decimals and grouping on every frame (unit-tested); invisible final value reserves width, sr-only final for screen readers; a counter already on screen at hydration keeps its value (§3.2, C12)
+- Page transition → `(frontend)/template.tsx`: opacity-only fade on client navigation (a transform would break sticky/pins); first load has no `initial` (SSR visible, LCP untouched); module flag tells first load from navigation (§10 Phase 4, A19)
+- LCP images → list pages load the first row eagerly: `BlogListing` passes `PostGrid eagerCount={3}`, `/work` makes its first 3 `CaseStudyCard`s eager (Next 16: `loading="eager"` for multiple LCP candidates; `priority` is deprecated, still used on the navbar logo and detail covers → Phase 6 image audit). Next's dev LCP check keys images by URL (last wins), so a duplicate cover rendered lazily later on the page can warn falsely (seen only with shared test covers) (§9, §10 Phase 6)
+- 404 console line → the 404 page logs Chrome's `Failed to load resource: 404` for the document itself; that is the correct status (a soft 200 would hurt SEO), not an app error, so Phase 4's "no console errors" was judged on app/runtime messages (human may overrule) (§9, §10 Phase 4)
+- Playwright browsers → live in `~/.cache/ms-playwright`; if that cache is cleared, restore with `pnpm exec playwright install chromium` (pinned 1.64.1) (§14.4)
 
 ### Open checks (resolve in Phase 1)
 - [x] ESLint 10 compatibility with `eslint-config-next` 16.4.3: peer is `eslint >=9`; a probe TSX ran every plugin (TS, react, react-hooks, jsx-a11y, @next) with no crashes, although nested plugins still declare `^9` peers

@@ -7,9 +7,11 @@ import type { Post } from '@/types/payload-types';
 
 interface PostCardProps {
   post: Post;
+  /** Load the cover immediately: set on list pages' first row, where it can be the LCP image. */
+  eager?: boolean;
 }
 
-export function PostCard({ post }: PostCardProps) {
+export function PostCard({ post, eager = false }: PostCardProps) {
   const cover = mediaImage(post.coverImage, 'card');
   const category = post.categories?.find((c) => typeof c === 'object');
 
@@ -25,6 +27,7 @@ export function PostCard({ post }: PostCardProps) {
             alt={cover.alt}
             fill
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            loading={eager ? 'eager' : undefined}
             className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         )}
