@@ -2,6 +2,7 @@ import { ArrowRightIcon, NewspaperIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import { PostGrid } from '@/components/blog/PostGrid';
+import { Reveal } from '@/components/motion/Reveal';
 import { EmptyState } from '@/components/sections/shared/EmptyState';
 import { SectionHeading } from '@/components/sections/shared/SectionHeading';
 import { home } from '@/content/home';
@@ -11,7 +12,8 @@ interface LatestPostsProps {
   posts: Post[];
 }
 
-// §3.2 section 8. Typed empty state in Phase 2 (A16); fade-up reveal is Phase 4.
+// §3.2 section 8: the post grid fades up when it enters view (Reveal, Motion). Typed empty state
+// when there are no posts (A16).
 export function LatestPosts({ posts }: LatestPostsProps) {
   const { eyebrow, title, linkLabel, empty } = home.posts;
 
@@ -35,7 +37,9 @@ export function LatestPosts({ posts }: LatestPostsProps) {
         />
         <div className="mt-14">
           {posts.length > 0 ? (
-            <PostGrid posts={posts} />
+            <Reveal>
+              <PostGrid posts={posts} />
+            </Reveal>
           ) : (
             <EmptyState icon={NewspaperIcon} {...empty} />
           )}
