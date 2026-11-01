@@ -1,7 +1,8 @@
 // TEST DATA ONLY. `pnpm seed:test` creates 12 sample posts + 3 sample case studies (plus one author
 // and three generated cover images) for exercising pagination, the post page and case studies.
 // `pnpm seed:test:clean` removes every record this script created. Records are marked by:
-// slug prefix `test-`, post tag `test-data`, media alt prefix `[test data]`.
+// slug prefix `test-`, post tag `test-data`, media alt prefix `[test data]`, and home-content stats
+// whose label ends with `(test data)` (other stats are kept).
 // Seeding first cleans, so re-running is safe. Runs with disableRevalidate (outside Next, R5).
 import config from '@payload-config';
 import { convertMarkdownToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical';
@@ -12,6 +13,14 @@ const SLUG_PREFIX = 'test-';
 const TAG = 'test-data';
 const ALT_PREFIX = '[test data]';
 const AUTHOR_SLUG = 'test-sample-author';
+const STAT_SUFFIX = '(test data)';
+// Phase 4 counters: an integer, a grouped integer and a decimal.
+const TEST_STATS = [
+  { label: `Sample projects ${STAT_SUFFIX}`, value: 48, suffix: '+' },
+  { label: `Sample agents ${STAT_SUFFIX}`, value: 12, suffix: null },
+  { label: `Sample hours ${STAT_SUFFIX}`, value: 1200, suffix: '+' },
+  { label: `Sample uptime ${STAT_SUFFIX}`, value: 99.9, suffix: '%' },
+];
 
 const payload = await getPayload({ config });
 const context = { disableRevalidate: true };
@@ -51,6 +60,14 @@ async function removeTestData() {
   for (const doc of testAuthors)
     await payload.delete({ collection: 'authors', id: doc.id, context });
   removals.push(['authors', testAuthors.length]);
+
+  const home = await payload.findGlobal({ slug: 'home-content', depth: 0 });
+  const stats = home.stats ?? [];
+  const keptStats = stats.filter((stat) => !stat.label.endsWith(STAT_SUFFIX));
+  if (keptStats.length !== stats.length) {
+    await payload.updateGlobal({ slug: 'home-content', data: { stats: keptStats }, context });
+  }
+  removals.push(['stats', stats.length - keptStats.length]);
 
   payload.logger.info(`Removed test data: ${removals.map(([c, n]) => `${n} ${c}`).join(', ')}`);
 }
@@ -231,7 +248,14 @@ for (const [index, [title, service, stack]] of studies.entries()) {
   });
 }
 
+const home = await payload.findGlobal({ slug: 'home-content', depth: 0 });
+await payload.updateGlobal({
+  slug: 'home-content',
+  data: { stats: [...(home.stats ?? []), ...TEST_STATS] },
+  context,
+});
+
 payload.logger.info(
-  `Seeded test data: ${topics.length} posts, ${studies.length} case studies, 1 author, ${covers.length} images`,
+  `Seeded test data: ${topics.length} posts, ${studies.length} case studies, 1 author, ${covers.length} images, ${TEST_STATS.length} stats`,
 );
 process.exit(0);
