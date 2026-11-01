@@ -243,6 +243,15 @@
   }
 }
 
+/* §6.4: the hero network fades out behind the headline (left) and is full strength on the right,
+   and softens at the top and bottom edges, so the text stays legible. */
+@utility mask-fade-scene {
+  mask-image:
+    linear-gradient(to right, transparent 5%, black 75%),
+    linear-gradient(to bottom, transparent, black 18%, black 78%, transparent);
+  mask-composite: intersect;
+}
+
 @utility mask-fade-radial {
   mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 30%, transparent 75%);
 }
