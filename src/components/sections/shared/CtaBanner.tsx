@@ -1,10 +1,11 @@
 import { ArrowRightIcon } from 'lucide-react';
 import Link from 'next/link';
 
+import { MagneticButton } from '@/components/motion/MagneticButton';
 import { Button } from '@/components/ui/button';
 import { home } from '@/content/home';
 
-// §3.2 section 9. The magnetic button is a Phase 4 motion wrapper around this Button.
+// §3.2 section 9: the CTA is a magnetic button (MagneticButton, Motion).
 export function CtaBanner() {
   const { title, body, action } = home.cta;
 
@@ -18,12 +19,14 @@ export function CtaBanner() {
             {title}
           </h2>
           <p className="mt-6 text-lg text-pretty text-fg-muted">{body}</p>
-          <Button asChild size="cta" className="mt-10">
-            <Link href={action.href}>
-              {action.label}
-              <ArrowRightIcon aria-hidden="true" />
-            </Link>
-          </Button>
+          <MagneticButton className="mt-10">
+            <Button asChild size="cta">
+              <Link href={action.href}>
+                {action.label}
+                <ArrowRightIcon aria-hidden="true" />
+              </Link>
+            </Button>
+          </MagneticButton>
         </div>
       </div>
     </section>
