@@ -25,22 +25,22 @@ export default async function HomePage() {
     getFeaturedCaseStudies(3),
     getLatestPosts(3),
   ]);
-  const logos = (content.trustLogos ?? [])
+  const logos = (content?.trustLogos ?? [])
     .map(({ logo }) => logo)
     .filter((logo): logo is Media => typeof logo === 'object');
 
   return (
     <>
       <Hero
-        headline={content.heroHeadline || site.tagline}
-        subheadline={content.heroSubheadline || home.hero.subheadline}
+        headline={content?.heroHeadline || site.tagline}
+        subheadline={content?.heroSubheadline || home.hero.subheadline}
       />
       <TrustStrip logos={logos} />
       <Services />
       <Process />
       <AiCapabilities />
       <FeaturedWork caseStudies={caseStudies} />
-      <Stats stats={content.stats ?? []} />
+      <Stats stats={content?.stats ?? []} />
       <LatestPosts posts={posts} />
       <CtaBanner />
     </>

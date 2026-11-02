@@ -35,7 +35,7 @@ export async function buildMetadata({
   noIndex,
 }: BuildMetadataArgs): Promise<Metadata> {
   const [site, settings] = await Promise.all([getSiteConfig(), getSiteSettings()]);
-  const seoDefaults = settings.defaultSeo;
+  const seoDefaults = settings?.defaultSeo;
   const resolvedDescription = description || seoDefaults?.metaDescription || site.tagline;
   // §9 OG order: explicit image → (caller passes cover) → defaultSeo image → generated fallback.
   const og = mediaImage(image, 'og') ?? mediaImage(seoDefaults?.ogImage, 'og');
@@ -78,10 +78,10 @@ export async function buildRootMetadata(): Promise<Metadata> {
   return {
     metadataBase: siteUrl ? new URL(siteUrl) : undefined,
     title: {
-      default: settings.defaultSeo?.metaTitle || site.name,
+      default: settings?.defaultSeo?.metaTitle || site.name,
       template: `%s | ${site.name}`,
     },
-    description: settings.defaultSeo?.metaDescription || site.tagline,
+    description: settings?.defaultSeo?.metaDescription || site.tagline,
   };
 }
 

@@ -78,9 +78,12 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString,
-      // Neon drops idle connections (pooler timeout / compute auto-suspend). Release ours first and
-      // fail fast on a stuck connect, so requests never wait on a dead socket.
-      idleTimeoutMillis: 20_000,
+      // Neon drops idle connections (pooler timeout, compute auto-suspend) and a laptop sleep leaves
+      // sockets dead. Release idle connections early and recycle every connection after a few
+      // minutes, so none outlives a suspend. The connect timeout covers a Neon cold start (a few
+      // seconds, occasionally ~10 s); lib/queries/db.ts retries a read once on connection errors.
+      idleTimeoutMillis: 10_000,
+      maxLifetimeSeconds: 300,
       connectionTimeoutMillis: 15_000,
       keepAlive: true,
     },
