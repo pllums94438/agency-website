@@ -621,11 +621,12 @@ Never animate the same element with both GSAP and Motion.
 
 **Implementation rules:**
 - Use instanced meshes (`<Instances>` / `InstancedMesh`) for nodes and a single `LineSegments` geometry for edges. No per-node React components.
-- Node count by device tier: high 600, mid 250, low → **no canvas**, show a static `/images/hero-poster.webp`.
+- Node count by device tier: high 600, mid 250, low → **no canvas**, show a static poster: `/images/hero-poster.webp` (landscape, ≥ 768px) and `/images/hero-poster-mobile.webp` (portrait, phones), both generated from the live scene by `pnpm hero:poster`.
 - `useDeviceTier()` returns **low** if any of these is true: reduced motion is on, `navigator.deviceMemory <= 4`, the viewport is under 768px wide, or WebGL2 is unavailable. Otherwise it returns high or mid by capability. Mobile is therefore always low.
 - `dpr={[1, 1.75]}` maximum.
 - Pause rendering when the hero is offscreen (IntersectionObserver → `frameloop="never"`).
-- Post-processing (bloom) on the high tier only.
+- Post-processing (bloom) on the high tier only, kept cheap (no composer MSAA, 8-bit target, half-resolution bloom).
+- Adaptive quality: if frames are genuinely struggling (high per-frame work or jank, not just a low capped fps) for a sustained period, step down: bloom off → lower DPR → finally the poster (only under ~20 fps). Sustained good frames step back up, with hysteresis. Transient hiccups (resize, tab switch, shader compile) never count.
 - `HeroSceneLoader` is a `'use client'` component. It renders the poster image immediately (so LCP is the image or the headline, not the canvas), then mounts the canvas via `next/dynamic(..., { ssr: false })` after `requestIdleCallback`.
 - The canvas is `aria-hidden="true"` and pointer-events must not block the CTAs.
 

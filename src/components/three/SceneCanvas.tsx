@@ -19,6 +19,8 @@ interface SceneCanvasProps {
   exit: RefObject<number>;
   /** Called when even the cheapest quality step stays under ~20 fps for several seconds. */
   onGiveUp: () => void;
+  /** Called once the first frames are on screen (the poster can fade out). */
+  onReady: () => void;
 }
 
 // §6.4: the <Canvas> wrapper, loaded only through HeroSceneLoader (next/dynamic, ssr: false).
@@ -27,7 +29,7 @@ interface SceneCanvasProps {
 // struggling frames drop bloom, then resolution, and only a sustained < 20 fps removes the canvas;
 // sustained good frames recover a step. Capped devices (power saver) and one-off hiccups
 // (resize, DevTools, tab switch) don't count.
-export function SceneCanvas({ tier, exit, onGiveUp }: SceneCanvasProps) {
+export function SceneCanvas({ tier, exit, onGiveUp, onReady }: SceneCanvasProps) {
   const [colors] = useState(readSceneColors);
   const [showStats] = useState(() => DevStats !== null && window.location.search.includes('fps'));
   const [onScreen, setOnScreen] = useState(true);
@@ -87,12 +89,14 @@ export function SceneCanvas({ tier, exit, onGiveUp }: SceneCanvasProps) {
   }, []);
 
   return (
-    <div ref={wrapper} data-quality={step} className="size-full">
+    <div ref={wrapper} data-quality={step} className="relative size-full">
       <Canvas
         frameloop={onScreen ? 'always' : 'never'}
         dpr={quality.dpr}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         camera={{ position: [0, 0, CAMERA_Z], fov: CAMERA_FOV }}
+        // Two frames after the renderer exists, the first frame is on screen.
+        onCreated={() => requestAnimationFrame(() => requestAnimationFrame(onReady))}
         style={{ pointerEvents: 'none' }}
       >
         <HeroScene tier={tier} bloom={quality.bloom} colors={colors} exit={exit} />

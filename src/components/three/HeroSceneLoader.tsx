@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 
+import { HeroPoster } from '@/components/three/HeroPoster';
 import { useDeviceTier } from '@/hooks/useDeviceTier';
 import { ScrollTrigger, useGSAP } from '@/lib/gsap';
 
@@ -27,6 +28,9 @@ export function HeroSceneLoader() {
   const [idle, setIdle] = useState(false);
   // Set when even the cheapest quality step ran under ~20 fps for several seconds.
   const [gaveUp, setGaveUp] = useState(false);
+  // The live canvas has drawn its first frames (the poster fades out).
+  const [drawing, setDrawing] = useState(false);
+  const live = tier !== 'low' && idle && !gaveUp;
   const root = useRef<HTMLDivElement>(null);
   const exit = useRef(0);
 
@@ -68,8 +72,15 @@ export function HeroSceneLoader() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 -z-10 mask-fade-scene"
     >
-      {tier !== 'low' && idle && !gaveUp && (
-        <SceneCanvas key={tier} tier={tier} exit={exit} onGiveUp={() => setGaveUp(true)} />
+      <HeroPoster hidden={live && drawing} />
+      {live && (
+        <SceneCanvas
+          key={tier}
+          tier={tier}
+          exit={exit}
+          onGiveUp={() => setGaveUp(true)}
+          onReady={() => setDrawing(true)}
+        />
       )}
     </div>
   );
