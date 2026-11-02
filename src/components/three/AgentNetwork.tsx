@@ -1,7 +1,7 @@
 'use client';
 
-import { useFrame } from '@react-three/fiber';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   AdditiveBlending,
   BufferGeometry,
@@ -9,6 +9,7 @@ import {
   Float32BufferAttribute,
   type InstancedMesh,
   Object3D,
+  Vector3,
 } from 'three';
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 
@@ -24,6 +25,20 @@ interface Simulation {
   edge: Uint16Array;
   t: Float32Array;
   rand: () => number;
+  /** Cursor on the z = 0 plane (eased), how engaged the effect is (0 → 1, eased), and each node's
+   * closeness to the cursor (0 → 1), which brightens its edges. */
+  cursor: { x: number; y: number; engaged: number };
+  proximity: Float32Array;
+  /** Edge colours were brightened last frame and still need restoring. */
+  lit: boolean;
+  ray: Vector3;
+}
+
+/** Latest mouse position over the hero, in normalised device coordinates. */
+interface Pointer {
+  x: number;
+  y: number;
+  active: boolean;
 }
 
 interface AgentNetworkProps {
@@ -47,10 +62,19 @@ const DRIFT_SCALE = 0.35;
 const PARTICLE_SPEED = 0.32;
 const PARTICLE_SIZE = 0.16;
 const PARTICLE_STRENGTH = 0.9;
+// Cursor: nodes within RADIUS lean up to PULL of the way toward it (strongest up close), and
+// their edges brighten by up to EDGE_BOOST. Easing rates are per second.
+const RADIUS = 2.4;
+const PULL = 0.3;
+const EDGE_BOOST = 2.4;
+const CURSOR_EASE = 6;
+const ENGAGE_EASE = 3;
 // Longest step a single frame may take (s): no jumps after a background tab.
 const MAX_DELTA = 1 / 20;
 
 const shade = (depth: number) => FAR + (NEAR - FAR) * depth ** 2;
+
+const ease = (rate: number, delta: number) => 1 - Math.exp(-rate * delta);
 
 // §6.4: nodes are one InstancedMesh (plus one for soft halos), edges one LineSegments geometry,
 // particles one Points cloud. No per-node React components; all motion is buffer writes in
@@ -62,6 +86,8 @@ export function AgentNetwork({ count, particles, colors }: AgentNetworkProps) {
   const nodes = useRef<InstancedMesh>(null);
   const halos = useRef<InstancedMesh>(null);
   const simulation = useRef<Simulation | null>(null);
+  const pointer = useRef<Pointer>({ x: 0, y: 0, active: false });
+  const canvas = useThree((state) => state.gl.domElement);
 
   const edgeGeometry = useMemo(() => {
     const { positions, depth, edges } = layout;
@@ -81,6 +107,35 @@ export function AgentNetwork({ count, particles, colors }: AgentNetworkProps) {
     return geometry;
   }, [layout, colors.edge]);
 
+  // Resting edge colours; brightening near the cursor scales these.
+  const edgeTints = useMemo(
+    () => Float32Array.from(edgeGeometry.getAttribute('color').array),
+    [edgeGeometry],
+  );
+
+  // §6.4: the cursor is read from the hero section, not the canvas (which takes no pointer
+  // events, so it never blocks the CTAs). Mouse only.
+  useEffect(() => {
+    const hero = canvas.closest('section');
+    if (!hero) return;
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      const rect = canvas.getBoundingClientRect();
+      pointer.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.current.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      pointer.current.active = true;
+    };
+    const onLeave = () => {
+      pointer.current.active = false;
+    };
+    hero.addEventListener('pointermove', onMove);
+    hero.addEventListener('pointerleave', onLeave);
+    return () => {
+      hero.removeEventListener('pointermove', onMove);
+      hero.removeEventListener('pointerleave', onLeave);
+    };
+  }, [canvas]);
+
   const particleGeometry = useMemo(() => {
     const geometry = new BufferGeometry();
     const zeros = () => new Float32BufferAttribute(new Float32Array(particles * 3), 3);
@@ -99,7 +154,16 @@ export function AgentNetwork({ count, particles, colors }: AgentNetworkProps) {
       edge[i] = Math.floor(rand() * edgeCount);
       t[i] = rand();
     }
-    simulation.current = { current: Float32Array.from(layout.positions), edge, t, rand };
+    simulation.current = {
+      current: Float32Array.from(layout.positions),
+      edge,
+      t,
+      rand,
+      cursor: { x: 0, y: 0, engaged: 0 },
+      proximity: new Float32Array(layout.positions.length / 3),
+      lit: false,
+      ray: new Vector3(),
+    };
   }, [layout, particles]);
 
   useLayoutEffect(() => {
@@ -152,17 +216,48 @@ export function AgentNetwork({ count, particles, colors }: AgentNetworkProps) {
     const time = state.clock.elapsedTime * DRIFT_SPEED;
     const { positions, edges } = layout;
 
-    // 1. Drift: each node wanders around its home on a slow noise field. Only the translation
-    // part of each instance matrix changes (elements 12–14).
+    // 0. Cursor: project the pointer onto the z = 0 plane and ease toward it; ease the effect in
+    // and out so it never snaps.
+    const { cursor, proximity, ray } = sim;
+    const target = pointer.current;
+    cursor.engaged += ((target.active ? 1 : 0) - cursor.engaged) * ease(ENGAGE_EASE, delta);
+    if (target.active) {
+      const { camera } = state;
+      ray.set(target.x, target.y, 0.5).unproject(camera).sub(camera.position).normalize();
+      const along = -camera.position.z / ray.z;
+      const x = camera.position.x + ray.x * along;
+      const y = camera.position.y + ray.y * along;
+      // Starting fresh: jump to the pointer instead of sliding in from the last position.
+      const follow = cursor.engaged < 0.02 ? 1 : ease(CURSOR_EASE, delta);
+      cursor.x += (x - cursor.x) * follow;
+      cursor.y += (y - cursor.y) * follow;
+    }
+    const engaged = cursor.engaged > 0.001 ? cursor.engaged : 0;
+
+    // 1. Drift: each node wanders around its home on a slow noise field, then leans toward the
+    // cursor if it is close. Only the translation part of each instance matrix changes
+    // (elements 12–14).
     const coreMatrices = core.instanceMatrix.array;
     const haloMatrices = halo.instanceMatrix.array;
     for (let i = 0; i < count; i++) {
       const x = positions[i * 3];
       const y = positions[i * 3 + 1];
       const z = positions[i * 3 + 2];
-      const nx = x + DRIFT * noise.noise3d(x * DRIFT_SCALE, y * DRIFT_SCALE, time);
-      const ny = y + DRIFT * noise.noise3d(y * DRIFT_SCALE + 31, z * DRIFT_SCALE, time);
+      let nx = x + DRIFT * noise.noise3d(x * DRIFT_SCALE, y * DRIFT_SCALE, time);
+      let ny = y + DRIFT * noise.noise3d(y * DRIFT_SCALE + 31, z * DRIFT_SCALE, time);
       const nz = z + DRIFT * noise.noise3d(z * DRIFT_SCALE + 67, x * DRIFT_SCALE, time);
+      let closeness = 0;
+      if (engaged) {
+        const dx = cursor.x - nx;
+        const dy = cursor.y - ny;
+        const distance = Math.hypot(dx, dy);
+        if (distance < RADIUS) {
+          closeness = (1 - distance / RADIUS) ** 2 * engaged;
+          nx += dx * closeness * PULL;
+          ny += dy * closeness * PULL;
+        }
+      }
+      proximity[i] = closeness;
       current[i * 3] = nx;
       current[i * 3 + 1] = ny;
       current[i * 3 + 2] = nz;
@@ -183,6 +278,20 @@ export function AgentNetwork({ count, particles, colors }: AgentNetworkProps) {
       edgeVertices[i * 3 + 2] = current[node + 2];
     }
     edgeAttribute.needsUpdate = true;
+
+    // Edges near the cursor brighten (per-vertex colour); restored once the effect fades out.
+    if (engaged || sim.lit) {
+      const tintAttribute = edgeGeometry.getAttribute('color');
+      const tints = tintAttribute.array as Float32Array;
+      for (let i = 0; i < edges.length; i++) {
+        const boost = 1 + EDGE_BOOST * proximity[edges[i]];
+        tints[i * 3] = edgeTints[i * 3] * boost;
+        tints[i * 3 + 1] = edgeTints[i * 3 + 1] * boost;
+        tints[i * 3 + 2] = edgeTints[i * 3 + 2] * boost;
+      }
+      tintAttribute.needsUpdate = true;
+      sim.lit = engaged > 0;
+    }
 
     // 3. Particles glide along their edge at a constant world speed and fade at both ends.
     const particlePositions = particleGeometry.getAttribute('position');
