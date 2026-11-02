@@ -228,6 +228,12 @@ export function AgentNetwork({ count, particles, colors, exit }: AgentNetworkPro
     const halo = halos.current;
     const sim = simulation.current;
     if (!core || !halo || !sim) return;
+    if (process.env.NODE_ENV === 'development') {
+      // Dev-only probes for the Phase 5 checks: rendered frames and node count.
+      const probe = window as Window & { __heroFrames?: number; __heroNodes?: number };
+      probe.__heroFrames = (probe.__heroFrames ?? 0) + 1;
+      probe.__heroNodes = count;
+    }
 
     // Scroll-out fade (§6.4): every material follows one visibility value. Once fully faded the
     // network does no further work until it comes back into view.

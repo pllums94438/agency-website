@@ -3,8 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 
-import { useIsMobile } from '@/hooks/useIsMobile';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { useDeviceTier } from '@/hooks/useDeviceTier';
 import { ScrollTrigger, useGSAP } from '@/lib/gsap';
 
 // The whole 3D stack is a separate lazy chunk, never part of the home bundle (§10 Phase 5).
@@ -20,11 +19,11 @@ const IDLE_TIMEOUT_MS = 2000;
 // mounts the canvas after the browser is idle, so the headline stays the LCP element. The layer
 // never takes pointer events, so it can't block the CTAs. A ScrollTrigger over the hero's exit
 // range (A18) feeds the scene's camera dolly and fade through a ref, never React state.
-// TODO(phase-5 step f): full device tiers. Until then: reduced motion or < 768px → no canvas.
+// Low tier (reduced motion, < 768px, ≤ 4 GB or no WebGL2) never mounts the canvas, so no WebGL
+// context is created.
 export function HeroSceneLoader() {
-  const reduced = usePrefersReducedMotion();
-  const mobile = useIsMobile();
-  const lowTier = reduced || mobile;
+  const tier = useDeviceTier();
+  const lowTier = tier === 'low';
   const [idle, setIdle] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const exit = useRef(0);
@@ -63,10 +62,11 @@ export function HeroSceneLoader() {
   return (
     <div
       ref={root}
+      data-tier={tier}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 -z-10 mask-fade-scene"
     >
-      {!lowTier && idle && <SceneCanvas exit={exit} />}
+      {tier !== 'low' && idle && <SceneCanvas tier={tier} exit={exit} />}
     </div>
   );
 }
