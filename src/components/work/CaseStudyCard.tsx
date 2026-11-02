@@ -12,9 +12,13 @@ interface CaseStudyCardProps {
   sizes?: string;
   /** Load the cover immediately: set on the /work first row, where it can be the LCP image. */
   eager?: boolean;
+  /** Fetch the cover at high priority: the one likeliest LCP image (first /work card). */
+  highPriority?: boolean;
+  /** h2 on /work (directly under the page h1), h3 inside a home section. */
+  headingLevel?: 2 | 3;
 }
 
-const GRID_SIZES = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw';
+const GRID_SIZES = '(min-width: 1280px) 400px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw';
 
 const serviceTitle = (slug: string) => services.find((s) => s.slug === slug)?.title ?? slug;
 
@@ -22,8 +26,11 @@ export function CaseStudyCard({
   caseStudy,
   sizes = GRID_SIZES,
   eager = false,
+  highPriority = false,
+  headingLevel = 3,
 }: CaseStudyCardProps) {
   const cover = mediaImage(caseStudy.coverImage, 'card');
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
   return (
     <Link
@@ -37,7 +44,8 @@ export function CaseStudyCard({
             alt={cover.alt}
             fill
             sizes={sizes}
-            loading={eager ? 'eager' : undefined}
+            loading={eager || highPriority ? 'eager' : undefined}
+            fetchPriority={highPriority ? 'high' : undefined}
             className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         )}
@@ -48,9 +56,9 @@ export function CaseStudyCard({
             {caseStudy.client}
           </p>
         )}
-        <h3 className="mt-2 font-heading text-xl font-semibold tracking-tight">
+        <Heading className="mt-2 font-heading text-xl font-semibold tracking-tight">
           {caseStudy.title}
-        </h3>
+        </Heading>
         <p className="mt-2 line-clamp-3 flex-1 text-sm text-pretty text-fg-muted">
           {caseStudy.summary}
         </p>

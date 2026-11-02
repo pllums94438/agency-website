@@ -29,7 +29,12 @@ export default async function WorkPage() {
           <ul className="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
             {caseStudies.map((caseStudy, index) => (
               <li key={caseStudy.id}>
-                <CaseStudyCard caseStudy={caseStudy} eager={index < EAGER_COVERS} />
+                <CaseStudyCard
+                  caseStudy={caseStudy}
+                  eager={index < EAGER_COVERS}
+                  highPriority={index === 0}
+                  headingLevel={2}
+                />
               </li>
             ))}
           </ul>

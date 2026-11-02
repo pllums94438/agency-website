@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 import { Marquee } from '@/components/motion/Marquee';
 import { home } from '@/content/home';
-import { mediaImage } from '@/lib/media';
+import { fitHeight, mediaImage } from '@/lib/media';
 import type { Media } from '@/types/payload-types';
 
 interface TrustStripProps {
@@ -27,8 +27,7 @@ export function TrustStrip({ logos }: TrustStripProps) {
                     <Image
                       src={logo.src}
                       alt={logo.alt}
-                      width={logo.width}
-                      height={logo.height}
+                      {...fitHeight(logo, 32)}
                       className="h-8 w-auto opacity-70 grayscale"
                     />
                   </li>

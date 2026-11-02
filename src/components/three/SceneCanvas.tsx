@@ -8,6 +8,7 @@ import { CAMERA_FOV, CAMERA_Z } from '@/components/three/camera';
 import { readSceneColors } from '@/components/three/colors';
 import { HeroScene } from '@/components/three/HeroScene';
 import { QUALITY_LADDER, type SceneTier } from '@/components/three/quality';
+import { isSoftwareRenderer, readRenderer } from '@/components/three/softwareRenderer';
 
 // Dev-only fps panel (`/?fps`); the ternary folds away in production builds, import included.
 const DevStats =
@@ -95,8 +96,12 @@ export function SceneCanvas({ tier, exit, onGiveUp, onReady }: SceneCanvasProps)
         dpr={quality.dpr}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         camera={{ position: [0, 0, CAMERA_Z], fov: CAMERA_FOV }}
-        // Two frames after the renderer exists, the first frame is on screen.
-        onCreated={() => requestAnimationFrame(() => requestAnimationFrame(onReady))}
+        // A software renderer keeps the poster (softwareRenderer.ts). Otherwise, two frames after
+        // the renderer exists, the first frame is on screen.
+        onCreated={({ gl }) => {
+          if (isSoftwareRenderer(readRenderer(gl.getContext()))) giveUp.current();
+          else requestAnimationFrame(() => requestAnimationFrame(onReady));
+        }}
         style={{ pointerEvents: 'none' }}
       >
         <HeroScene tier={tier} bloom={quality.bloom} colors={colors} exit={exit} />

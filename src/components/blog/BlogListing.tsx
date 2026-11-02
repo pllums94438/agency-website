@@ -23,7 +23,7 @@ export function BlogListing({ posts, basePath, page, totalPages, empty }: BlogLi
     <section className="container-page py-16 md:py-24">
       {posts.length > 0 ? (
         <>
-          <PostGrid posts={posts} eagerCount={EAGER_COVERS} />
+          <PostGrid posts={posts} eagerCount={EAGER_COVERS} headingLevel={2} />
           <Pagination basePath={basePath} page={page} totalPages={totalPages} />
         </>
       ) : (

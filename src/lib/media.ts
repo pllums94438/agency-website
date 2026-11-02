@@ -21,3 +21,11 @@ export function mediaImage(value: number | Media | null | undefined, size?: Imag
     height: variant?.height ?? value.height ?? 800,
   };
 }
+
+/**
+ * Intrinsic size for an image shown at a fixed CSS height (logos: `h-7 w-auto`), so next/image
+ * builds its 1x/2x srcset for the displayed size, not the upload's full width.
+ */
+export function fitHeight(image: { width: number; height: number }, height: number) {
+  return { width: Math.max(1, Math.round((image.width / image.height) * height)), height };
+}

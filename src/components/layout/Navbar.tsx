@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { MobileMenu } from '@/components/layout/MobileMenu';
 import { Button } from '@/components/ui/button';
 import { site } from '@/content/site';
-import { mediaImage } from '@/lib/media';
+import { fitHeight, mediaImage } from '@/lib/media';
 import { getSiteConfig } from '@/lib/queries/globals';
 
 export async function Navbar() {
@@ -43,10 +43,9 @@ export async function Navbar() {
             <Image
               src={logo.src}
               alt={logo.alt || name}
-              width={logo.width}
-              height={logo.height}
+              {...fitHeight(logo, 28)}
               className="h-7 w-auto"
-              priority
+              loading="eager"
             />
           ) : (
             name

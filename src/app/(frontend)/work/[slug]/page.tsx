@@ -122,7 +122,8 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
               width={cover.width}
               height={cover.height}
               sizes="(min-width: 1280px) 1216px, 100vw"
-              priority
+              loading="eager"
+              fetchPriority="high"
               className="aspect-[16/9] w-full rounded-2xl border border-border object-cover"
             />
           </div>
