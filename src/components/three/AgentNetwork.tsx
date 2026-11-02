@@ -1,7 +1,7 @@
 'use client';
 
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import {
   AdditiveBlending,
   BufferGeometry,
@@ -9,6 +9,9 @@ import {
   Float32BufferAttribute,
   type InstancedMesh,
   Object3D,
+  type LineBasicMaterial,
+  type MeshBasicMaterial,
+  type PointsMaterial,
   Vector3,
 } from 'three';
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
@@ -31,6 +34,8 @@ interface Simulation {
   proximity: Float32Array;
   /** Edge colours were brightened last frame and still need restoring. */
   lit: boolean;
+  /** Network opacity applied last frame (1 → 0 as the hero scrolls out). */
+  visible: number;
   ray: Vector3;
 }
 
@@ -45,6 +50,8 @@ interface AgentNetworkProps {
   count: number;
   particles: number;
   colors: SceneColors;
+  /** Eased scroll progress through the hero's exit range (0 → 1), from ExitRig. */
+  exit: RefObject<number>;
 }
 
 // Restrained look: far nodes and edges fade toward the background (additive blending, so a darker
@@ -54,6 +61,8 @@ const FAR = 0.08;
 const HALO_SCALE = 8;
 const HALO_STRENGTH = 0.18;
 const EDGE_OPACITY = 0.4;
+// The network is fully faded at this point of the exit range, a little before the hero leaves.
+const FADE_END = 0.8;
 
 // Calm motion: a small drift on a slow clock, and particles at walking pace.
 const DRIFT = 0.14;
@@ -75,17 +84,25 @@ const MAX_DELTA = 1 / 20;
 const shade = (depth: number) => FAR + (NEAR - FAR) * depth ** 2;
 
 const ease = (rate: number, delta: number) => 1 - Math.exp(-rate * delta);
+const smoothstep = (edge: number, x: number) => {
+  const t = Math.min(Math.max(x / edge, 0), 1);
+  return t * t * (3 - 2 * t);
+};
 
 // §6.4: nodes are one InstancedMesh (plus one for soft halos), edges one LineSegments geometry,
 // particles one Points cloud. No per-node React components; all motion is buffer writes in
 // useFrame.
-export function AgentNetwork({ count, particles, colors }: AgentNetworkProps) {
+export function AgentNetwork({ count, particles, colors, exit }: AgentNetworkProps) {
   const layout = useMemo(() => createNetwork({ count }), [count]);
   const glow = useMemo(() => createGlowTexture(), []);
   const noise = useMemo(() => new SimplexNoise({ random: createRandom(11) }), []);
   const nodes = useRef<InstancedMesh>(null);
   const halos = useRef<InstancedMesh>(null);
   const simulation = useRef<Simulation | null>(null);
+  const edgeMaterial = useRef<LineBasicMaterial>(null);
+  const haloMaterial = useRef<MeshBasicMaterial>(null);
+  const coreMaterial = useRef<MeshBasicMaterial>(null);
+  const particleMaterial = useRef<PointsMaterial>(null);
   const pointer = useRef<Pointer>({ x: 0, y: 0, active: false });
   const canvas = useThree((state) => state.gl.domElement);
 
@@ -162,6 +179,7 @@ export function AgentNetwork({ count, particles, colors }: AgentNetworkProps) {
       cursor: { x: 0, y: 0, engaged: 0 },
       proximity: new Float32Array(layout.positions.length / 3),
       lit: false,
+      visible: 1,
       ray: new Vector3(),
     };
   }, [layout, particles]);
@@ -210,6 +228,22 @@ export function AgentNetwork({ count, particles, colors }: AgentNetworkProps) {
     const halo = halos.current;
     const sim = simulation.current;
     if (!core || !halo || !sim) return;
+
+    // Scroll-out fade (§6.4): every material follows one visibility value. Once fully faded the
+    // network does no further work until it comes back into view.
+    const visible = 1 - smoothstep(FADE_END, exit.current);
+    if (Math.abs(visible - sim.visible) > 0.001) {
+      sim.visible = visible;
+      if (edgeMaterial.current) edgeMaterial.current.opacity = EDGE_OPACITY * visible;
+      for (const material of [
+        haloMaterial.current,
+        coreMaterial.current,
+        particleMaterial.current,
+      ]) {
+        if (material) material.opacity = visible;
+      }
+    }
+    if (visible <= 0.001) return;
     const { current } = sim;
     const started = process.env.NODE_ENV === 'development' ? performance.now() : 0;
     const delta = Math.min(frameDelta, MAX_DELTA);
@@ -335,6 +369,7 @@ export function AgentNetwork({ count, particles, colors }: AgentNetworkProps) {
     <group>
       <lineSegments geometry={edgeGeometry} frustumCulled={false}>
         <lineBasicMaterial
+          ref={edgeMaterial}
           vertexColors
           transparent
           opacity={EDGE_OPACITY}
@@ -347,6 +382,7 @@ export function AgentNetwork({ count, particles, colors }: AgentNetworkProps) {
       <instancedMesh ref={halos} args={[undefined, undefined, count]} frustumCulled={false}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial
+          ref={haloMaterial}
           map={glow}
           transparent
           blending={AdditiveBlending}
@@ -356,10 +392,11 @@ export function AgentNetwork({ count, particles, colors }: AgentNetworkProps) {
       </instancedMesh>
       <instancedMesh ref={nodes} args={[undefined, undefined, count]} frustumCulled={false}>
         <sphereGeometry args={[1, 12, 8]} />
-        <meshBasicMaterial toneMapped={false} />
+        <meshBasicMaterial ref={coreMaterial} transparent toneMapped={false} />
       </instancedMesh>
       <points geometry={particleGeometry} frustumCulled={false}>
         <pointsMaterial
+          ref={particleMaterial}
           map={glow}
           size={PARTICLE_SIZE}
           sizeAttenuation
