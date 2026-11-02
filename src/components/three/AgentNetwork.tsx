@@ -1,5 +1,6 @@
 'use client';
 
+import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
   AdditiveBlending,
@@ -9,13 +10,25 @@ import {
   type InstancedMesh,
   Object3D,
 } from 'three';
+import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 
 import type { SceneColors } from '@/components/three/colors';
 import { createGlowTexture } from '@/components/three/glowTexture';
-import { createNetwork } from '@/components/three/network';
+import { createNetwork, createRandom } from '@/components/three/network';
+
+/** Mutable per-frame state, kept in a ref (React state would re-render every frame). */
+interface Simulation {
+  /** Live node positions (base layout + drift), read by edges and particles. */
+  current: Float32Array;
+  /** Edge each particle rides, and its progress along it (0 → 1). */
+  edge: Uint16Array;
+  t: Float32Array;
+  rand: () => number;
+}
 
 interface AgentNetworkProps {
   count: number;
+  particles: number;
   colors: SceneColors;
 }
 
@@ -27,16 +40,28 @@ const HALO_SCALE = 8;
 const HALO_STRENGTH = 0.18;
 const EDGE_OPACITY = 0.4;
 
-// Eased so only the nearest layer is bright and most of the network recedes.
+// Calm motion: a small drift on a slow clock, and particles at walking pace.
+const DRIFT = 0.14;
+const DRIFT_SPEED = 0.045;
+const DRIFT_SCALE = 0.35;
+const PARTICLE_SPEED = 0.32;
+const PARTICLE_SIZE = 0.16;
+const PARTICLE_STRENGTH = 0.9;
+// Longest step a single frame may take (s): no jumps after a background tab.
+const MAX_DELTA = 1 / 20;
+
 const shade = (depth: number) => FAR + (NEAR - FAR) * depth ** 2;
 
-// §6.4: nodes are one InstancedMesh (plus one for soft halos), edges one LineSegments geometry. No
-// per-node React components. Static in this step; motion is added in useFrame later.
-export function AgentNetwork({ count, colors }: AgentNetworkProps) {
+// §6.4: nodes are one InstancedMesh (plus one for soft halos), edges one LineSegments geometry,
+// particles one Points cloud. No per-node React components; all motion is buffer writes in
+// useFrame.
+export function AgentNetwork({ count, particles, colors }: AgentNetworkProps) {
   const layout = useMemo(() => createNetwork({ count }), [count]);
   const glow = useMemo(() => createGlowTexture(), []);
+  const noise = useMemo(() => new SimplexNoise({ random: createRandom(11) }), []);
   const nodes = useRef<InstancedMesh>(null);
   const halos = useRef<InstancedMesh>(null);
+  const simulation = useRef<Simulation | null>(null);
 
   const edgeGeometry = useMemo(() => {
     const { positions, depth, edges } = layout;
@@ -55,6 +80,27 @@ export function AgentNetwork({ count, colors }: AgentNetworkProps) {
     geometry.setAttribute('color', new Float32BufferAttribute(tints, 3));
     return geometry;
   }, [layout, colors.edge]);
+
+  const particleGeometry = useMemo(() => {
+    const geometry = new BufferGeometry();
+    const zeros = () => new Float32BufferAttribute(new Float32Array(particles * 3), 3);
+    geometry.setAttribute('position', zeros());
+    geometry.setAttribute('color', zeros());
+    return geometry;
+  }, [particles]);
+
+  // Each particle rides one edge from `t` 0 → 1, then hops to another edge.
+  useLayoutEffect(() => {
+    const rand = createRandom(23);
+    const edgeCount = layout.edges.length / 2;
+    const edge = new Uint16Array(particles);
+    const t = new Float32Array(particles);
+    for (let i = 0; i < particles; i++) {
+      edge[i] = Math.floor(rand() * edgeCount);
+      t[i] = rand();
+    }
+    simulation.current = { current: Float32Array.from(layout.positions), edge, t, rand };
+  }, [layout, particles]);
 
   useLayoutEffect(() => {
     const core = nodes.current;
@@ -87,14 +133,98 @@ export function AgentNetwork({ count, colors }: AgentNetworkProps) {
   useLayoutEffect(
     () => () => {
       edgeGeometry.dispose();
+      particleGeometry.dispose();
       glow.dispose();
     },
-    [edgeGeometry, glow],
+    [edgeGeometry, particleGeometry, glow],
   );
+
+  const particleColor = useMemo(() => new Color(colors.particle), [colors.particle]);
+
+  useFrame((state, frameDelta) => {
+    const core = nodes.current;
+    const halo = halos.current;
+    const sim = simulation.current;
+    if (!core || !halo || !sim) return;
+    const { current } = sim;
+    const started = process.env.NODE_ENV === 'development' ? performance.now() : 0;
+    const delta = Math.min(frameDelta, MAX_DELTA);
+    const time = state.clock.elapsedTime * DRIFT_SPEED;
+    const { positions, edges } = layout;
+
+    // 1. Drift: each node wanders around its home on a slow noise field. Only the translation
+    // part of each instance matrix changes (elements 12–14).
+    const coreMatrices = core.instanceMatrix.array;
+    const haloMatrices = halo.instanceMatrix.array;
+    for (let i = 0; i < count; i++) {
+      const x = positions[i * 3];
+      const y = positions[i * 3 + 1];
+      const z = positions[i * 3 + 2];
+      const nx = x + DRIFT * noise.noise3d(x * DRIFT_SCALE, y * DRIFT_SCALE, time);
+      const ny = y + DRIFT * noise.noise3d(y * DRIFT_SCALE + 31, z * DRIFT_SCALE, time);
+      const nz = z + DRIFT * noise.noise3d(z * DRIFT_SCALE + 67, x * DRIFT_SCALE, time);
+      current[i * 3] = nx;
+      current[i * 3 + 1] = ny;
+      current[i * 3 + 2] = nz;
+      coreMatrices[i * 16 + 12] = haloMatrices[i * 16 + 12] = nx;
+      coreMatrices[i * 16 + 13] = haloMatrices[i * 16 + 13] = ny;
+      coreMatrices[i * 16 + 14] = haloMatrices[i * 16 + 14] = nz;
+    }
+    core.instanceMatrix.needsUpdate = true;
+    halo.instanceMatrix.needsUpdate = true;
+
+    // 2. Edges follow their nodes.
+    const edgeAttribute = edgeGeometry.getAttribute('position');
+    const edgeVertices = edgeAttribute.array as Float32Array;
+    for (let i = 0; i < edges.length; i++) {
+      const node = edges[i] * 3;
+      edgeVertices[i * 3] = current[node];
+      edgeVertices[i * 3 + 1] = current[node + 1];
+      edgeVertices[i * 3 + 2] = current[node + 2];
+    }
+    edgeAttribute.needsUpdate = true;
+
+    // 3. Particles glide along their edge at a constant world speed and fade at both ends.
+    const particlePositions = particleGeometry.getAttribute('position');
+    const particleTints = particleGeometry.getAttribute('color');
+    const edgeCount = edges.length / 2;
+    const pArray = particlePositions.array as Float32Array;
+    const cArray = particleTints.array as Float32Array;
+    for (let i = 0; i < particles; i++) {
+      const a = edges[sim.edge[i] * 2] * 3;
+      const b = edges[sim.edge[i] * 2 + 1] * 3;
+      const dx = current[b] - current[a];
+      const dy = current[b + 1] - current[a + 1];
+      const dz = current[b + 2] - current[a + 2];
+      const length = Math.hypot(dx, dy, dz) || 1;
+      sim.t[i] += (PARTICLE_SPEED * delta) / length;
+      if (sim.t[i] >= 1) {
+        sim.t[i] = 0;
+        sim.edge[i] = Math.floor(sim.rand() * edgeCount);
+      }
+      const t = sim.t[i];
+      pArray[i * 3] = current[a] + dx * t;
+      pArray[i * 3 + 1] = current[a + 1] + dy * t;
+      pArray[i * 3 + 2] = current[a + 2] + dz * t;
+      const fade = Math.sin(Math.PI * t) * PARTICLE_STRENGTH;
+      cArray[i * 3] = particleColor.r * fade;
+      cArray[i * 3 + 1] = particleColor.g * fade;
+      cArray[i * 3 + 2] = particleColor.b * fade;
+    }
+    particlePositions.needsUpdate = true;
+    particleTints.needsUpdate = true;
+
+    if (process.env.NODE_ENV === 'development') {
+      // Dev-only probe: smoothed CPU cost of this update, read by the Phase 5 checks.
+      const cost = performance.now() - started;
+      const probe = window as Window & { __heroFrameMs?: number };
+      probe.__heroFrameMs = probe.__heroFrameMs ? probe.__heroFrameMs * 0.95 + cost * 0.05 : cost;
+    }
+  });
 
   return (
     <group>
-      <lineSegments geometry={edgeGeometry}>
+      <lineSegments geometry={edgeGeometry} frustumCulled={false}>
         <lineBasicMaterial
           vertexColors
           transparent
@@ -119,6 +249,18 @@ export function AgentNetwork({ count, colors }: AgentNetworkProps) {
         <sphereGeometry args={[1, 12, 8]} />
         <meshBasicMaterial toneMapped={false} />
       </instancedMesh>
+      <points geometry={particleGeometry} frustumCulled={false}>
+        <pointsMaterial
+          map={glow}
+          size={PARTICLE_SIZE}
+          sizeAttenuation
+          vertexColors
+          transparent
+          blending={AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </points>
     </group>
   );
 }

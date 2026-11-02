@@ -25,8 +25,8 @@ export interface NetworkOptions {
 
 const DEFAULT_BOUNDS = { x: 7.5, y: 4.4, z: 4 };
 
-/** mulberry32: small, fast, seedable PRNG. */
-function random(seed: number) {
+/** mulberry32: small, fast, seedable PRNG (shared by the layout, drift noise and particles). */
+export function createRandom(seed: number) {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -44,7 +44,7 @@ export function createNetwork({
   links = 3,
   maxEdgeLength = 2,
 }: NetworkOptions): NetworkLayout {
-  const rand = random(seed);
+  const rand = createRandom(seed);
   const positions = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const depth = new Float32Array(count);
