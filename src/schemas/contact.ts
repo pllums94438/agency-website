@@ -12,6 +12,10 @@ export const TIMELINE_OPTIONS = ['asap', '1-3 months', '3+ months', 'exploring']
 
 const messages = contact.form.validation;
 
+// The frontend CSP has no 'unsafe-eval' (§11); without this, zod probes `Function('')` on first
+// parse (caught, but reported as a CSP violation). Interpreted parsing is plenty for one form.
+z.config({ jitless: true });
+
 export const contactSchema = z.object({
   name: z.string(messages.name).trim().min(2, messages.name).max(100, messages.tooLong),
   email: z.email(messages.email).max(200, messages.tooLong),

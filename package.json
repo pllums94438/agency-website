@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
+    "analyze": "next analyze",
     "payload": "payload",
     "seed": "payload run scripts/seed.ts",
     "seed:test": "payload run scripts/seed-test-data.ts",

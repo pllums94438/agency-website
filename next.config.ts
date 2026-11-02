@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+import { securityHeaders } from './src/lib/security-headers';
+
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // §9/§12: canonical, OG and sitemap URLs need an absolute origin. Next loads .env before this file,
@@ -15,10 +17,19 @@ if (process.env.NODE_ENV === 'production' && !process.env.NEXT_PUBLIC_SITE_URL) 
   );
 }
 
-// Mirrors Payload's 3.92.1 blank template. Security headers / CSP (§11) are a Phase 6 task (§10).
+// Mirrors Payload's 3.92.1 blank template, plus the §11 security headers (static CSP, R4).
 const nextConfig: NextConfig = {
   // Branded 404 for unmatched URLs across both root layouts (R12 decision, app/global-not-found.tsx).
   experimental: { globalNotFound: true },
+  headers: async () =>
+    securityHeaders({
+      isDev: process.env.NODE_ENV !== 'production',
+      analyticsSrc: process.env.NEXT_PUBLIC_ANALYTICS_SRC,
+      s3PublicUrl: process.env.S3_PUBLIC_URL,
+      s3Endpoint: process.env.S3_ENDPOINT,
+      s3Bucket: process.env.S3_BUCKET,
+      s3Region: process.env.S3_REGION,
+    }),
   images: {
     localPatterns: [{ pathname: '/api/media/file/**' }],
   },

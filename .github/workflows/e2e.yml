@@ -1,0 +1,67 @@
+# §10 Phase 6: Playwright e2e + axe against a production build.
+# Needs repository secrets: DATABASE_URL, DATABASE_URL_DIRECT, PAYLOAD_SECRET (use a dedicated
+# Neon branch, not production: the job seeds and removes `pnpm seed:test` data). Optional:
+# UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN (the suite never reaches the rate limiter).
+name: e2e
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  # One run at a time per branch: runs share the test database.
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
+      PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+      UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+      UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable pnpm (packageManager pin)
+        run: corepack enable pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Lint, typecheck, unit tests
+        run: pnpm lint && pnpm typecheck && pnpm test
+
+      - name: Migrate and seed test data
+        run: pnpm payload migrate && pnpm seed && pnpm seed:test
+
+      # Build after seeding: list, pagination and detail pages are statically generated.
+      - name: Build
+        run: pnpm build
+
+      - name: Playwright
+        run: pnpm e2e
+
+      - name: Remove test data
+        if: always()
+        run: pnpm seed:test:clean
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7

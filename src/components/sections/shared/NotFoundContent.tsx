@@ -9,12 +9,11 @@ export function NotFoundContent() {
 
   return (
     <section className="relative container-page flex flex-col items-start py-24 md:py-36">
+      {/* Decorative watermark: generated content, so it isn't text for screen readers or axe. */}
       <p
         aria-hidden="true"
-        className="pointer-events-none absolute top-6 right-4 font-heading text-[clamp(7rem,28vw,20rem)] leading-none font-semibold tracking-tighter text-surface select-none md:right-8"
-      >
-        404
-      </p>
+        className="pointer-events-none absolute top-6 right-4 font-heading text-[clamp(7rem,28vw,20rem)] leading-none font-semibold tracking-tighter text-surface select-none before:content-['404'] md:right-8"
+      />
       <p className="relative font-mono text-xs tracking-[0.2em] text-brand uppercase">{eyebrow}</p>
       <h1 className="relative mt-4 max-w-3xl font-heading text-4xl font-semibold tracking-tight text-balance md:text-6xl">
         {title}

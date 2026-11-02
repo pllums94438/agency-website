@@ -14,6 +14,13 @@ import { isSoftwareRenderer, readRenderer } from '@/components/three/softwareRen
 const DevStats =
   process.env.NODE_ENV === 'development' ? lazy(() => import('@/components/three/DevStats')) : null;
 
+// Development only: a forced `?tier=` (useDeviceTier) also keeps the canvas on a software renderer,
+// so headless Chromium can render the scene (`pnpm hero:poster`, CSP checks). Folds away in prod.
+const forcedTier =
+  process.env.NODE_ENV === 'development'
+    ? () => new URLSearchParams(window.location.search).has('tier')
+    : () => false;
+
 interface SceneCanvasProps {
   tier: SceneTier;
   /** Scroll progress through the hero's exit range (0 → 1), written by HeroSceneLoader. */
@@ -33,6 +40,7 @@ interface SceneCanvasProps {
 export function SceneCanvas({ tier, exit, onGiveUp, onReady }: SceneCanvasProps) {
   const [colors] = useState(readSceneColors);
   const [showStats] = useState(() => DevStats !== null && window.location.search.includes('fps'));
+  const [allowSoftware] = useState(forcedTier);
   const [onScreen, setOnScreen] = useState(true);
   const wrapper = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
@@ -99,7 +107,7 @@ export function SceneCanvas({ tier, exit, onGiveUp, onReady }: SceneCanvasProps)
         // A software renderer keeps the poster (softwareRenderer.ts). Otherwise, two frames after
         // the renderer exists, the first frame is on screen.
         onCreated={({ gl }) => {
-          if (isSoftwareRenderer(readRenderer(gl.getContext()))) giveUp.current();
+          if (!allowSoftware && isSoftwareRenderer(readRenderer(gl.getContext()))) giveUp.current();
           else requestAnimationFrame(() => requestAnimationFrame(onReady));
         }}
         style={{ pointerEvents: 'none' }}

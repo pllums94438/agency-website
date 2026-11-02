@@ -26,7 +26,11 @@ export async function CodeBlock({ code, language }: CodeBlockProps) {
           {label}
         </figcaption>
       )}
-      <pre className="overflow-x-auto p-4 font-mono text-sm leading-relaxed">
+      {/* Focusable so keyboard users can scroll long lines (WCAG 2.1.1, axe scrollable-region). */}
+      <pre
+        tabIndex={0}
+        className="overflow-x-auto p-4 font-mono text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      >
         <code>
           {tokens.map((line, lineIndex) => (
             <span key={lineIndex} className="block min-h-[1lh]">
