@@ -25,6 +25,8 @@ export function HeroSceneLoader() {
   const tier = useDeviceTier();
   const lowTier = tier === 'low';
   const [idle, setIdle] = useState(false);
+  // Set when even the cheapest quality step ran under ~20 fps for several seconds.
+  const [gaveUp, setGaveUp] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const exit = useRef(0);
 
@@ -66,7 +68,9 @@ export function HeroSceneLoader() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 -z-10 mask-fade-scene"
     >
-      {tier !== 'low' && idle && <SceneCanvas tier={tier} exit={exit} />}
+      {tier !== 'low' && idle && !gaveUp && (
+        <SceneCanvas key={tier} tier={tier} exit={exit} onGiveUp={() => setGaveUp(true)} />
+      )}
     </div>
   );
 }
