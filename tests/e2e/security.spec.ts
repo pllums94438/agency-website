@@ -37,29 +37,34 @@ test.describe('security headers + CSP', () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test('home: the lazy 3D chunk loads and creates a canvas under the CSP', async ({ page }) => {
+  test('home hero under the CSP: poster on software WebGL, canvas on a GPU (§6.4)', async ({
+    page,
+  }) => {
     const { violations } = await watchCsp(page);
-    // Record a <canvas> even if it is removed again (software renderer → poster, §6.4).
-    await page.addInitScript(() => {
-      new MutationObserver((records) => {
-        for (const r of records) {
-          for (const node of r.addedNodes) {
-            if (
-              node instanceof HTMLElement &&
-              (node.matches('canvas') || node.querySelector('canvas'))
-            ) {
-              document.documentElement.dataset.canvasSeen = 'true';
-            }
-          }
-        }
-      }).observe(document, { childList: true, subtree: true });
+    const chunks: string[] = [];
+    page.on('response', async (response) => {
+      if (response.url().includes('/_next/static/chunks/') && response.url().endsWith('.js')) {
+        if ((await response.text()).includes('WebGLRenderer')) chunks.push(response.url());
+      }
     });
     await page.goto('/');
-    await expect(page.locator('[data-tier]')).not.toHaveAttribute('data-tier', 'low');
-    await expect(page.locator('html')).toHaveAttribute('data-canvas-seen', 'true', {
-      timeout: 15_000,
+    const loader = page.locator('[data-tier]');
+    await expect(loader).not.toHaveAttribute('data-tier', 'low');
+    const software = await page.evaluate(() => {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      const info = gl?.getExtension('WEBGL_debug_renderer_info');
+      const name = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+      return !gl || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
     });
-    await page.waitForTimeout(2000);
+    // Past the idle mount (≤ 2 s) plus the canvas's first frames.
+    await page.waitForTimeout(5000);
+    if (software) {
+      await expect(loader.locator('canvas')).toHaveCount(0);
+      await expect(loader.locator('[data-poster] img')).toBeVisible();
+      expect(chunks, 'the 3D chunk is never fetched on software WebGL').toEqual([]);
+    } else {
+      await expect(loader.locator('canvas')).toHaveCount(1);
+    }
     expect(violations).toEqual([]);
   });
 });

@@ -9,6 +9,10 @@ const config = [
       'src/app/(payload)/**',
       'src/types/payload-types.ts',
       'src/migrations/**',
+      // Gitignored output (screenshots, local scratch tooling), plus Playwright output.
+      'screenshots/**',
+      'test-results/**',
+      'playwright-report/**',
     ],
   },
   ...nextCoreWebVitals,

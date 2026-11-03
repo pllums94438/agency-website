@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 
 import { HeroPoster } from '@/components/three/HeroPoster';
+import { allowSoftwareRenderer, probeSoftwareRenderer } from '@/components/three/softwareRenderer';
 import { useDeviceTier } from '@/hooks/useDeviceTier';
 import { ScrollTrigger, useGSAP } from '@/lib/gsap';
 
@@ -26,7 +27,8 @@ export function HeroSceneLoader() {
   const tier = useDeviceTier();
   const lowTier = tier === 'low';
   const [idle, setIdle] = useState(false);
-  // Set when even the cheapest quality step ran under ~20 fps for several seconds.
+  // Set when even the cheapest quality step ran under ~20 fps for several seconds, or when the
+  // browser has no GPU (software WebGL): then the 3D chunk is never loaded.
   const [gaveUp, setGaveUp] = useState(false);
   // The live canvas has drawn its first frames (the poster fades out).
   const [drawing, setDrawing] = useState(false);
@@ -56,12 +58,16 @@ export function HeroSceneLoader() {
 
   useEffect(() => {
     if (lowTier) return;
+    const ready = () => {
+      if (!allowSoftwareRenderer() && probeSoftwareRenderer()) setGaveUp(true);
+      else setIdle(true);
+    };
     // Safari has no requestIdleCallback (the DOM types say it always exists).
     if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(() => setIdle(true), { timeout: IDLE_TIMEOUT_MS });
+      const id = window.requestIdleCallback(ready, { timeout: IDLE_TIMEOUT_MS });
       return () => window.cancelIdleCallback(id);
     }
-    const id = window.setTimeout(() => setIdle(true), 1);
+    const id = window.setTimeout(ready, 1);
     return () => window.clearTimeout(id);
   }, [lowTier]);
 

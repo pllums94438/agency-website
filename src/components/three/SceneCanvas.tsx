@@ -8,18 +8,10 @@ import { CAMERA_FOV, CAMERA_Z } from '@/components/three/camera';
 import { readSceneColors } from '@/components/three/colors';
 import { HeroScene } from '@/components/three/HeroScene';
 import { QUALITY_LADDER, type SceneTier } from '@/components/three/quality';
-import { isSoftwareRenderer, readRenderer } from '@/components/three/softwareRenderer';
 
 // Dev-only fps panel (`/?fps`); the ternary folds away in production builds, import included.
 const DevStats =
   process.env.NODE_ENV === 'development' ? lazy(() => import('@/components/three/DevStats')) : null;
-
-// Development only: a forced `?tier=` (useDeviceTier) also keeps the canvas on a software renderer,
-// so headless Chromium can render the scene (`pnpm hero:poster`, CSP checks). Folds away in prod.
-const forcedTier =
-  process.env.NODE_ENV === 'development'
-    ? () => new URLSearchParams(window.location.search).has('tier')
-    : () => false;
 
 interface SceneCanvasProps {
   tier: SceneTier;
@@ -40,7 +32,6 @@ interface SceneCanvasProps {
 export function SceneCanvas({ tier, exit, onGiveUp, onReady }: SceneCanvasProps) {
   const [colors] = useState(readSceneColors);
   const [showStats] = useState(() => DevStats !== null && window.location.search.includes('fps'));
-  const [allowSoftware] = useState(forcedTier);
   const [onScreen, setOnScreen] = useState(true);
   const wrapper = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
@@ -104,12 +95,8 @@ export function SceneCanvas({ tier, exit, onGiveUp, onReady }: SceneCanvasProps)
         dpr={quality.dpr}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         camera={{ position: [0, 0, CAMERA_Z], fov: CAMERA_FOV }}
-        // A software renderer keeps the poster (softwareRenderer.ts). Otherwise, two frames after
-        // the renderer exists, the first frame is on screen.
-        onCreated={({ gl }) => {
-          if (!allowSoftware && isSoftwareRenderer(readRenderer(gl.getContext()))) giveUp.current();
-          else requestAnimationFrame(() => requestAnimationFrame(onReady));
-        }}
+        // Two frames after the renderer exists, the first frame is on screen.
+        onCreated={() => requestAnimationFrame(() => requestAnimationFrame(onReady))}
         style={{ pointerEvents: 'none' }}
       >
         <HeroScene tier={tier} bloom={quality.bloom} colors={colors} exit={exit} />
