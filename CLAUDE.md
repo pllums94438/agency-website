@@ -196,6 +196,7 @@ One line per decision, with the spec section it lives in.
 - a11y fixes → code blocks' `<pre>` is focusable (scrollable-region-focusable); the 404 watermark is CSS generated content (axe colour-contrast on decorative text) (§6.5)
 - Favicon → `src/app/icon.svg` placeholder mark (OG image's accent dot on the dark bg; hex equivalents, scoped rule-11 exception); frontend + 404 link it, admin keeps Payload's icons. Fixed Lighthouse Best Practices 96 (`/favicon.ico` 404). Replace with the real logo in Phase 7 (§7, §9)
 - inlineCss → tried `experimental.inlineCss`: no mobile LCP gain (3.4–3.9 s), page HTML 15 → 41 KB gz, admin 14 → 185 KB gz; rejected (§10 Phase 6)
+- Mobile lab deviation → §1 mobile Performance ≥ 85 and LCP < 2.5 s are not met in lab (Lighthouse simulated slow 4G): medians home 77 (human real-Chrome 79, LCP 3.4 s, TBT 490 ms), service 83, /blog 90, post 88; LCP 3.0–3.8 s. Cause: ~300 KB first-load JS starts before the LCP paint (blocking JS → LCP 2.0 s, P 99). Tried: `inlineCss` (no gain), GSAP + Lenis removed entirely as a ceiling for lazy-loading them on touch (home median 86, LCP 3.7 s, −52 KB; the real lazy version would land lower and break rule 4), so not built. Accepted: lab mobile below target; mobile LCP gated on field p75 from Vercel Speed Insights after launch (Phase 7). Desktop ≥ 95 everywhere (human decision, Phase 6) (§1, §10 Phase 6)
 - Bundle analysis → `pnpm analyze` (`next analyze`, Turbopack-native); `@next/bundle-analyzer` is webpack-only and stays unused (§2.1, §10 Phase 6)
 
 ### Open checks (resolve in Phase 1)

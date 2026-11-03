@@ -26,10 +26,10 @@ A professional marketing website for a software agency. It must:
 
 | Metric | Target |
 |---|---|
-| Lighthouse Performance (mobile) | ≥ 85 |
+| Lighthouse Performance (mobile) | ≥ 85 (lab target; see the Phase 6 deviation in §10) |
 | Lighthouse Performance (desktop) | ≥ 95 |
 | Lighthouse Accessibility / Best Practices / SEO | ≥ 95 each |
-| LCP (mobile, 4G) | < 2.5 s |
+| LCP (mobile, 4G) | < 2.5 s, judged on field data (p75, Vercel Speed Insights) after launch; see §10 Phase 6 |
 | CLS | < 0.1 |
 | INP | < 200 ms |
 | Publishing a blog post | Live within 60 s of clicking Publish, no redeploy |
@@ -807,7 +807,7 @@ Tasks:
 - Security headers + CSP per §11 in `next.config.ts`: static (non-nonce) frontend CSP and a separate, looser policy for `/admin` and Payload's `/api` routes
 
 Acceptance:
-- [ ] All success-criteria targets in §1 are met
+- [ ] All success-criteria targets in §1 are met, with one recorded deviation: lab mobile Performance and LCP (Lighthouse's simulated slow 4G) are accepted below target. On the §2 stack, ~300 KB of first-load JS adds ≈ 1.6 s to simulated mobile LCP; measured medians were home 77 (human real-Chrome run: 79, LCP 3.4 s), service page 83, /blog 90, post 88, with LCP 3.0–3.8 s. Removing GSAP + Lenis entirely only reached ~86 with LCP still 3.7 s, and `experimental.inlineCss` didn't help. Mobile LCP < 2.5 s is gated on field data (p75, Vercel Speed Insights) after launch instead (human decision, Phase 6)
 - [ ] Home first-load JS still ≤ 300 KB gzipped (excluding the lazy 3D and chat chunks) and the 3D still adds 0 KB to it (§10 Phase 5)
 - [ ] Playwright suite passes in CI
 - [ ] Zero axe violations of severity "serious" or "critical"
