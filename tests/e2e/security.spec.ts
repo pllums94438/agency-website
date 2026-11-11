@@ -25,11 +25,24 @@ test.describe('security headers + CSP', () => {
     expect(admin).toContain('unsafe-eval');
   });
 
-  test('no CSP violations or console errors on frontend pages', async ({ page, request }) => {
+  // One test per page: each loads, scrolls and settles independently (no shared 60 s budget).
+  for (const route of STATIC_ROUTES) {
+    test(`no CSP violations or console errors: ${route}`, async ({ page }) => {
+      const { violations, consoleErrors } = await watchCsp(page);
+      await page.goto(route);
+      await page.mouse.wheel(0, 2500);
+      await page.waitForTimeout(800);
+      expect(violations).toEqual([]);
+      expect(consoleErrors).toEqual([]);
+    });
+  }
+
+  test('no CSP violations or console errors: CMS detail pages', async ({ page, request }) => {
     const { post, caseStudy, category } = await cmsSamples(request);
     const { violations, consoleErrors } = await watchCsp(page);
-    for (const route of [...STATIC_ROUTES, post, caseStudy, category].filter(Boolean) as string[]) {
-      await page.goto(route);
+    for (const route of [post, caseStudy, category]) {
+      expect(route, 'needs `pnpm seed:test` data in the build').toBeTruthy();
+      await page.goto(route!);
       await page.mouse.wheel(0, 2500);
       await page.waitForTimeout(800);
     }

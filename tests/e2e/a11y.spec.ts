@@ -44,6 +44,8 @@ test.describe('accessibility (axe)', () => {
   }
 
   test('no serious/critical violations: CMS detail pages', async ({ page, request }, testInfo) => {
+    // Three full audits (scroll + axe) in one test.
+    test.setTimeout(150_000);
     const { post, caseStudy, category } = await cmsSamples(request);
     const blocking: string[] = [];
     for (const route of [post, caseStudy, category]) {

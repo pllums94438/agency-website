@@ -1,6 +1,8 @@
 # §10 Phase 6: Playwright e2e + axe against a production build.
-# Needs repository secrets: DATABASE_URL, DATABASE_URL_DIRECT, PAYLOAD_SECRET (use a dedicated
-# Neon branch, not production: the job seeds and removes `pnpm seed:test` data). Optional:
+# Needs repository secrets: DATABASE_URL, DATABASE_URL_DIRECT, PAYLOAD_SECRET, pointing at an
+# EMPTY, disposable Neon branch (never production). Every run rebuilds that database from the
+# committed migrations (`migrate:fresh` drops the `public` schema); scripts/ci-db-guard.ts refuses
+# first if it holds real content (users, leads, non-test posts). Optional:
 # UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN (the suite never reaches the rate limiter).
 name: e2e
 
@@ -45,8 +47,18 @@ jobs:
       - name: Lint, typecheck, unit tests
         run: pnpm lint && pnpm typecheck && pnpm test
 
-      - name: Migrate and seed test data
-        run: pnpm payload migrate && pnpm seed && pnpm seed:test
+      # Non-interactive and independent of what is in the branch: plain `payload migrate` prompts
+      # (and exits) on a database that was ever schema-pushed in dev mode. NODE_ENV=production
+      # keeps Payload from pushing the schema in these script runs (push is dev-only, §5.10).
+      - name: Rebuild the CI database from migrations
+        env:
+          NODE_ENV: production
+        run: pnpm payload run scripts/ci-db-guard.ts && pnpm payload migrate:fresh --force-accept-warning
+
+      - name: Seed test data
+        env:
+          NODE_ENV: production
+        run: pnpm seed && pnpm seed:test
 
       # Build after seeding: list, pagination and detail pages are statically generated.
       - name: Build
@@ -57,6 +69,8 @@ jobs:
 
       - name: Remove test data
         if: always()
+        env:
+          NODE_ENV: production
         run: pnpm seed:test:clean
 
       - uses: actions/upload-artifact@v4

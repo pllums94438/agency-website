@@ -6,13 +6,13 @@ import { cmsSamples, sitemapPaths, STATIC_ROUTES } from './helpers';
 
 // §10 Phase 6: every route returns 200; redirects and 404s behave (§3.1, A20, R12).
 test.describe('routes', () => {
-  test('every static route returns 200 with a single h1', async ({ page }) => {
-    for (const route of STATIC_ROUTES) {
+  for (const route of STATIC_ROUTES) {
+    test(`returns 200 with a single h1: ${route}`, async ({ page }) => {
       const response = await page.goto(route);
-      expect(response?.status(), route).toBe(200);
-      await expect(page.locator('h1'), route).toHaveCount(1);
-    }
-  });
+      expect(response?.status()).toBe(200);
+      await expect(page.locator('h1')).toHaveCount(1);
+    });
+  }
 
   test('every sitemap URL returns 200', async ({ request }) => {
     const paths = await sitemapPaths(request);
