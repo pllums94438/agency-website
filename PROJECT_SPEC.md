@@ -921,6 +921,7 @@ NEXT_PUBLIC_SITE_URL=         # absolute origin, e.g. https://example.com; REQUI
 PAYLOAD_SECRET=
 DATABASE_URL=                 # pooled connection string (Neon pooler); used by the app
 DATABASE_URL_DIRECT=          # direct (non-pooled) connection string; used by migrations
+PRODUCTION_DB_ENDPOINT=       # Neon endpoint id of the production branch (local .env only); dev server, seed scripts and the CLI refuse to connect to it unless NODE_ENV=production, and migrate:fresh/reset/down/refresh never do (src/lib/dbGuard.ts)
 
 # --- Media storage (production) ---
 S3_BUCKET=

@@ -8,6 +8,7 @@ import sharp from 'sharp';
 import { fileURLToPath } from 'url';
 
 import { site } from '@/content/site';
+import { assertNotProductionDb } from '@/lib/dbGuard';
 import { siteUrl } from '@/lib/site-url';
 
 import { Authors } from './collections/Authors';
@@ -31,6 +32,15 @@ const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 const isMigrating = process.argv.some((arg) => arg === 'migrate' || arg.startsWith('migrate:'));
 const connectionString =
   (isMigrating && process.env.DATABASE_URL_DIRECT) || process.env.DATABASE_URL || '';
+
+// Dev server, seed scripts and the CLI never reach production unless NODE_ENV=production, and
+// destructive migrate commands never do (PRODUCTION_DB_ENDPOINT, src/lib/dbGuard.ts).
+assertNotProductionDb({
+  urls: [process.env.DATABASE_URL, process.env.DATABASE_URL_DIRECT],
+  productionEndpoint: process.env.PRODUCTION_DB_ENDPOINT,
+  nodeEnv: process.env.NODE_ENV,
+  argv: process.argv,
+});
 
 // Payload's own emails (password reset etc.) go through Resend. Without RESEND_API_KEY
 // (local dev) emails are logged instead, so nothing crashes and Payload doesn't warn.
