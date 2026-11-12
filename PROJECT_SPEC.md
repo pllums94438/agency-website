@@ -795,7 +795,7 @@ Acceptance:
 - [ ] LCP element is the headline or poster, not the canvas
 - [ ] The canvas never blocks clicks on the CTAs
 - [ ] The 3D adds 0 KB to the home page's initial JS: all three/R3F/drei/postprocessing code is in the lazy 3D chunk, which low-tier devices never request
-- [ ] Home first-load JS ≤ 300 KB gzipped, excluding the lazy 3D chunk (and, from Phase 8, the lazy chat bundle). Measured as the gzip transfer size of the scripts in the home HTML on a production build. The original < 200 KB target was unreachable on the §2 stack: Next 16 + React 19 alone ship ≈156 KB and the bare 404 page ≈206 KB; a 280 KB ceiling was also out of reach without lazy-loading GSAP, which would weaken the hero intro and Lenis (human decisions, Phase 5)
+- [ ] Home first-load JS ≤ 300 KB gzipped, excluding the lazy 3D chunk (and, from Phase 8, the lazy chat bundle). Measured as the gzip transfer size of the app's own scripts in the home HTML (`/_next/static/…`) on a production build. Third-party monitoring scripts (Umami analytics, Vercel Speed Insights) are not part of this ceiling and are tracked separately (human decision, Phase 7). The original < 200 KB target was unreachable on the §2 stack: Next 16 + React 19 alone ship ≈156 KB and the bare 404 page ≈206 KB; a 280 KB ceiling was also out of reach without lazy-loading GSAP, which would weaken the hero intro and Lenis (human decisions, Phase 5)
 
 ### Phase 6: Performance, Accessibility, Testing
 Tasks:
@@ -808,7 +808,7 @@ Tasks:
 
 Acceptance:
 - [ ] All success-criteria targets in §1 are met, with one recorded deviation: lab mobile Performance and LCP (Lighthouse's simulated slow 4G) are accepted below target. On the §2 stack, ~300 KB of first-load JS adds ≈ 1.6 s to simulated mobile LCP; measured medians were home 77 (human real-Chrome run: 79, LCP 3.4 s), service page 83, /blog 90, post 88, with LCP 3.0–3.8 s. Removing GSAP + Lenis entirely only reached ~86 with LCP still 3.7 s, and `experimental.inlineCss` didn't help. Mobile LCP < 2.5 s is gated on field data (p75, Vercel Speed Insights) after launch instead (human decision, Phase 6)
-- [ ] Home first-load JS still ≤ 300 KB gzipped (excluding the lazy 3D and chat chunks) and the 3D still adds 0 KB to it (§10 Phase 5)
+- [ ] Home first-load JS still ≤ 300 KB gzipped (app scripts under `/_next/static` only; excluding the lazy 3D and chat chunks and third-party monitoring scripts) and the 3D still adds 0 KB to it (§10 Phase 5)
 - [ ] Playwright suite passes in CI
 - [ ] Zero axe violations of severity "serious" or "critical"
 - [ ] All §11 security headers are present on frontend responses; the frontend CSP produces no console violations, static routes stay static, and `/admin` (including live preview) still works under its own policy
