@@ -822,7 +822,7 @@ Acceptance:
 - [ ] 3–5 launch posts published
 - [ ] Real agency name, logo, email and socials set in `site-settings`
 
-**Production database baseline (plan; decide and run at the start of Phase 7, not before).**
+**Production database baseline: done 2026-11-13 with Option A** (identical schema diff, rehearsed on a branch, then applied; see CLAUDE.md "Production baseline"). The plan is kept below for reference.
 The production Neon branch was built by dev `push` and its `payload_migrations` table holds the dev marker (`name: 'dev'`, `batch: -1`). In Payload 3.92.1 plain `payload migrate` then always shows the "you've run Payload in dev mode … data loss will occur" prompt, and has no flag to skip it. Answering "y" doesn't help either: the only migration, `20261029_214852_initial`, is plain `CREATE TYPE` / `CREATE TABLE` with no `IF NOT EXISTS`, so it fails on the first existing object and rolls back. The real content (admin user, posts, media records, globals) must survive.
 
 - **Option A: baseline in place (recommended).** Prove the pushed schema equals the migration-built schema, then record the initial migration as already applied:
