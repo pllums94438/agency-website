@@ -49,7 +49,7 @@ A professional marketing website for a software agency. It must:
 | CMS + Admin | **Payload CMS (v3)** | Runs inside the same Next.js app. Admin at `/admin`. |
 | Database | **PostgreSQL** via `@payloadcms/db-postgres` | pgvector is enabled later for Phase 8. |
 | Rich text | **Lexical** via `@payloadcms/richtext-lexical` | |
-| Media storage | Payload Media collection + **S3-compatible storage** (Cloudflare R2 or AWS S3) via `@payloadcms/storage-s3` | Local disk storage in development only. Uploads capped at 4 MB; use the plugin's client (direct-to-bucket) uploads if available (Vercel body limit ~4.5 MB). |
+| Media storage | Payload Media collection + **S3-compatible storage**: **Supabase Storage** (S3 API, free tier; replaced Cloudflare R2, human decision) via `@payloadcms/storage-s3` | Local disk storage in development only. Uploads capped at 4 MB; use the plugin's client (direct-to-bucket) uploads if available (Vercel body limit ~4.5 MB). |
 | 3D | **three**, **@react-three/fiber**, **@react-three/drei**, optionally **@react-three/postprocessing** | |
 | Scroll & timeline animation | **gsap** + **@gsap/react** (`useGSAP`), plugins: ScrollTrigger, SplitText | Plugins ship inside `gsap`; no separate install. |
 | Smooth scroll | **lenis** | Synced with GSAP ScrollTrigger. |
@@ -96,7 +96,7 @@ The only packages allowed in `package.json`. Anything else needs approval first 
 | `@payloadcms/next` | `3.92.1` | Mounts admin + REST/GraphQL inside Next.js |
 | `@payloadcms/db-postgres` | `3.92.1` | Postgres adapter (Drizzle) |
 | `@payloadcms/richtext-lexical` | `3.92.1` | Lexical editor + React renderer/converters |
-| `@payloadcms/storage-s3` | `3.92.1` | R2/S3 media storage (production) |
+| `@payloadcms/storage-s3` | `3.92.1` | Supabase Storage (S3-compatible) media storage in production: custom endpoint, path-style |
 | `@payloadcms/email-resend` | `3.92.1` | Payload's own emails (password reset etc.) via Resend (`RESEND_API_KEY`, `EMAIL_FROM`); dev without a key logs emails instead |
 | `@payloadcms/live-preview-react` | `3.92.1` | Live preview in the admin |
 | `graphql` | `^16.14.2` | Required peer of `payload` (must stay 16.x) |
@@ -814,7 +814,7 @@ Acceptance:
 - [ ] All §11 security headers are present on frontend responses; the frontend CSP produces no console violations, static routes stay static, and `/admin` (including live preview) still works under its own policy
 
 ### Phase 7: Launch
-- [ ] Production Postgres (pooled `DATABASE_URL`, `pnpm payload migrate` run), R2/S3 bucket, Resend domain verified
+- [ ] Production Postgres (pooled `DATABASE_URL`, `pnpm payload migrate` run), Supabase Storage bucket (`media`, public), Resend domain verified
 - [ ] Env vars set in Vercel
 - [ ] Domain + HTTPS
 - [ ] Analytics installed
@@ -842,7 +842,7 @@ The production Neon branch was built by dev `push` and its `payload_migrations` 
 - **In every case: stop dev from pushing into production.**
   - Push is on whenever `NODE_ENV ≠ production`, and local `.env` points both URLs at one Neon endpoint. If that is the production branch, every `pnpm dev` or `pnpm seed:test` pushes the schema there and rewrites the dev marker.
   - Before the baseline, give local development its own Neon branch. Production gets schema changes only from committed migrations: `pnpm payload migrate` on deploy (§5.10), plus the CI rebuild check.
-  - Media files are not in Postgres: dev uploads are on local disk and production uses R2/S3. A database baseline doesn't move or delete them, but any posts created in dev reference local files that must be re-uploaded to the bucket.
+  - Media files are not in Postgres: dev uploads are on local disk and production uses Supabase Storage. A database baseline doesn't move or delete them, but any posts created in dev reference local files that must be re-uploaded to the bucket.
 
 ### Phase 8: AI Agent (v1.1, about 2 weeks after launch)
 
@@ -923,13 +923,13 @@ DATABASE_URL=                 # pooled connection string (Neon pooler); used by 
 DATABASE_URL_DIRECT=          # direct (non-pooled) connection string; used by migrations
 PRODUCTION_DB_ENDPOINT=       # Neon endpoint id of the production branch (local .env only); dev server, seed scripts and the CLI refuse to connect to it unless NODE_ENV=production, and migrate:fresh/reset/down/refresh never do (src/lib/dbGuard.ts)
 
-# --- Media storage (production) ---
-S3_BUCKET=
-S3_REGION=
-S3_ENDPOINT=
-S3_ACCESS_KEY_ID=
-S3_SECRET_ACCESS_KEY=
-S3_PUBLIC_URL=                # public media origin; used by CSP img-src and next/image remotePatterns
+# --- Media storage (production): Supabase Storage via its S3 API (§5.2) ---
+S3_BUCKET=                    # Supabase Storage bucket name: media (must be a public bucket)
+S3_REGION=                    # region shown in Supabase → Storage → S3 connection (e.g. us-east-1)
+S3_ENDPOINT=                  # https://<project-ref>.storage.supabase.co/storage/v1/s3 (path-style)
+S3_ACCESS_KEY_ID=             # Supabase S3 access key (server-only, never NEXT_PUBLIC_)
+S3_SECRET_ACCESS_KEY=         # Supabase S3 secret key (server-only)
+S3_PUBLIC_URL=                # public bucket URL incl. the bucket: https://<project-ref>.supabase.co/storage/v1/object/public/media; used for file URLs, next/image remotePatterns and CSP img-src
 
 # --- Email ---
 RESEND_API_KEY=

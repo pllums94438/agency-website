@@ -4,8 +4,13 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 import { securityHeaders } from './src/lib/security-headers';
+import { publicMediaBase, publicMediaPattern } from './src/lib/storage';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// §5.2/§12: uploads served from the public Supabase bucket (S3_PUBLIC_URL) are optimised by
+// next/image; nothing else remote is allowed.
+const mediaPattern = publicMediaPattern(publicMediaBase(process.env.S3_PUBLIC_URL));
 
 // §9/§12: canonical, OG and sitemap URLs need an absolute origin. Next loads .env before this file,
 // so a production build/start without NEXT_PUBLIC_SITE_URL fails here; dev falls back to localhost.
@@ -32,6 +37,7 @@ const nextConfig: NextConfig = {
     }),
   images: {
     localPatterns: [{ pathname: '/api/media/file/**' }],
+    remotePatterns: mediaPattern ? [mediaPattern] : [],
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {

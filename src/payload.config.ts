@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url';
 import { site } from '@/content/site';
 import { assertNotProductionDb } from '@/lib/dbGuard';
 import { siteUrl } from '@/lib/site-url';
+import { publicFileURL, publicMediaBase } from '@/lib/storage';
 
 import { Authors } from './collections/Authors';
 import { CaseStudies } from './collections/CaseStudies';
@@ -41,6 +42,8 @@ assertNotProductionDb({
   nodeEnv: process.env.NODE_ENV,
   argv: process.argv,
 });
+
+const mediaPublicBase = publicMediaBase(process.env.S3_PUBLIC_URL);
 
 // Payload's own emails (password reset etc.) go through Resend. Without RESEND_API_KEY
 // (local dev) emails are logged instead, so nothing crashes and Payload doesn't warn.
@@ -106,17 +109,33 @@ export default buildConfig({
   },
   sharp,
   plugins: [
-    // Production media on R2/S3 (§5.2); local disk in development.
+    // Production media on Supabase Storage through its S3 API (§5.2); local disk without S3_BUCKET.
     s3Storage({
       enabled: Boolean(process.env.S3_BUCKET),
       // Keep the schema identical whether or not the plugin is enabled, so dev migrations match prod.
       alwaysInsertFields: true,
       clientUploads: true,
-      collections: { media: true },
+      // Media is public (A14): with S3_PUBLIC_URL, file URLs point at the public bucket instead of
+      // being streamed through /api/media/file. Without it, Payload proxies reads.
+      collections: {
+        media: mediaPublicBase
+          ? {
+              disablePayloadAccessControl: true,
+              generateFileURL: ({ filename, prefix }) =>
+                publicFileURL(mediaPublicBase, { filename, prefix }),
+            }
+          : true,
+      },
       bucket: process.env.S3_BUCKET || '',
       config: {
         endpoint: process.env.S3_ENDPOINT,
         region: process.env.S3_REGION,
+        // Supabase's S3 endpoint is path-style only (`<endpoint>/<bucket>/<key>`).
+        forcePathStyle: true,
+        // Newer AWS SDKs add CRC checksums to every request by default; send them only when an
+        // operation requires them, for S3-compatible providers.
+        requestChecksumCalculation: 'WHEN_REQUIRED',
+        responseChecksumValidation: 'WHEN_REQUIRED',
         credentials: {
           accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
           secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
