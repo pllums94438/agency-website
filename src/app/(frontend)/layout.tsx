@@ -2,9 +2,11 @@ import '@/styles/globals.css';
 
 import type { ReactNode } from 'react';
 
+import { Analytics } from '@/components/layout/Analytics';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { SkipLink } from '@/components/layout/SkipLink';
+import { SpeedInsights } from '@/components/layout/SpeedInsights';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { fontVariables } from '@/lib/fonts';
 import { JS_GATE_SCRIPT } from '@/lib/js-gate';
@@ -40,6 +42,8 @@ export default async function FrontendLayout({ children }: FrontendLayoutProps) 
           </main>
           <Footer />
         </SmoothScrollProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

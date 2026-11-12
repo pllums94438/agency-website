@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   adminCsp,
+  analyticsEventOrigins,
   bucketOrigins,
   frontendCsp,
   originOf,
@@ -57,6 +58,20 @@ describe('frontend CSP (§11)', () => {
     const csp = frontendCsp({ isDev: true });
     expect(directive(csp, 'script-src')).toContain("'unsafe-eval'");
     expect(directive(csp, 'connect-src')).toContain('ws:');
+  });
+});
+
+describe('analytics (Umami Cloud)', () => {
+  it('allows the script origin and the event gateway', () => {
+    const csp = frontendCsp({ ...prod, analyticsSrc: 'https://cloud.umami.is/script.js' });
+    expect(directive(csp, 'script-src')).toContain('https://cloud.umami.is');
+    expect(directive(csp, 'connect-src')).toEqual(
+      expect.arrayContaining(['https://cloud.umami.is', 'https://gateway.umami.is']),
+    );
+    expect(analyticsEventOrigins('https://umami.example.com/script.js')).toEqual([
+      'https://umami.example.com',
+    ]);
+    expect(analyticsEventOrigins('')).toEqual([]);
   });
 });
 

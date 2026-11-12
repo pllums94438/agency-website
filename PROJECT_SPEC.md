@@ -57,7 +57,7 @@ A professional marketing website for a software agency. It must:
 | Forms | **react-hook-form** + **zod** | The same zod schema validates on client and server. |
 | Email | **Resend** + **React Email** | |
 | Rate limiting | **@upstash/ratelimit** + Upstash Redis | Contact form and agent endpoint. |
-| Analytics | Plausible or Umami (decide at launch) | No cookie banner needed if cookieless. |
+| Analytics | **Umami Cloud** (free tier; decided in Phase 7) + Vercel Speed Insights (field Web Vitals) | Cookieless, so no cookie banner. Both are plain deferred `<script>` tags in the `(frontend)` layout (0 KB of app JS) |
 | Testing | **Playwright** (e2e + visual smoke), **Vitest** (utils) | |
 | Lint/format | ESLint (flat config, `eslint-config-next`) + Prettier + prettier-plugin-tailwindcss | ESLint 10; fall back to ESLint 9 if `eslint-config-next` does not support 10 at install time. |
 | Deploy | Vercel (frontend + Payload) + managed Postgres (Neon / Supabase / Railway) | Production `DATABASE_URL` must be the **pooled** connection string. |
@@ -944,8 +944,8 @@ REVALIDATE_SECRET=
 PREVIEW_SECRET=
 
 # --- Analytics ---
-NEXT_PUBLIC_ANALYTICS_DOMAIN=
-NEXT_PUBLIC_ANALYTICS_SRC=    # analytics script URL (Plausible/Umami, decided at launch)
+NEXT_PUBLIC_ANALYTICS_DOMAIN= # Umami website ID (data-website-id); name kept from the provider-neutral draft
+NEXT_PUBLIC_ANALYTICS_SRC=    # Umami Cloud script: https://cloud.umami.is/script.js (events go to gateway.umami.is; both allowed by the CSP)
 
 # --- Phase 8: Agent ---
 OPENAI_API_KEY=

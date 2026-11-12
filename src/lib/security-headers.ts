@@ -4,7 +4,7 @@
 
 export interface SecurityEnv {
   isDev: boolean;
-  /** NEXT_PUBLIC_ANALYTICS_SRC: the analytics script; its origin also receives events. */
+  /** NEXT_PUBLIC_ANALYTICS_SRC: the analytics script (Umami); see analyticsEventOrigins. */
   analyticsSrc?: string;
   /** S3_PUBLIC_URL: public media origin (img-src). */
   s3PublicUrl?: string;
@@ -41,6 +41,19 @@ export function bucketOrigins({ s3Endpoint, s3Bucket, s3Region }: SecurityEnv): 
   return [endpoint, `${protocol}//${s3Bucket}.${host}`];
 }
 
+// Umami Cloud serves its script from cloud.umami.is but sends events to gateway.umami.is (read
+// from its script.js). A self-hosted Umami receives events on the script's own origin.
+const ANALYTICS_EVENT_HOSTS: Record<string, string> = {
+  'https://cloud.umami.is': 'https://gateway.umami.is',
+};
+
+/** Origins the analytics script sends events to (connect-src). */
+export function analyticsEventOrigins(analyticsSrc: string | undefined): string[] {
+  const origin = originOf(analyticsSrc);
+  if (!origin) return [];
+  return [origin, ANALYTICS_EVENT_HOSTS[origin]].filter((o): o is string => Boolean(o));
+}
+
 type Directives = Record<string, (string | null)[]>;
 
 const serialize = (directives: Directives) =>
@@ -61,7 +74,7 @@ export function frontendCsp(env: SecurityEnv): string {
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:', originOf(env.s3PublicUrl)],
     'font-src': ["'self'"],
-    'connect-src': ["'self'", analytics, env.isDev ? 'ws:' : null],
+    'connect-src': ["'self'", ...analyticsEventOrigins(env.analyticsSrc), env.isDev ? 'ws:' : null],
     'worker-src': ["'self'", 'blob:'],
     'frame-src': ["'self'"],
     'frame-ancestors': ["'self'"],
