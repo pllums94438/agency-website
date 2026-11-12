@@ -822,6 +822,28 @@ Acceptance:
 - [ ] 3–5 launch posts published
 - [ ] Real agency name, logo, email and socials set in `site-settings`
 
+**Production database baseline (plan; decide and run at the start of Phase 7, not before).**
+The production Neon branch was built by dev `push` and its `payload_migrations` table holds the dev marker (`name: 'dev'`, `batch: -1`). In Payload 3.92.1 plain `payload migrate` then always shows the "you've run Payload in dev mode … data loss will occur" prompt, and has no flag to skip it. Answering "y" doesn't help either: the only migration, `20261029_214852_initial`, is plain `CREATE TYPE` / `CREATE TABLE` with no `IF NOT EXISTS`, so it fails on the first existing object and rolls back. The real content (admin user, posts, media records, globals) must survive.
+
+- **Option A: baseline in place (recommended).** Prove the pushed schema equals the migration-built schema, then record the initial migration as already applied:
+  1. Back up first: create a Neon branch of production (a snapshot that can be restored) and note the restore point.
+  2. Build a reference schema: create an empty Neon branch and run `NODE_ENV=production pnpm payload migrate:fresh --force-accept-warning` on it (the CI path).
+  3. Compare `pg_dump --schema-only --no-owner --no-privileges` of production against the reference (tables, columns, types, enums, indexes, constraints). Any difference is fixed with a new reviewed migration (`pnpm payload migrate:create`), never with push.
+  4. In one transaction on production: delete the `dev` / `-1` row from `payload_migrations` and insert `{ name: '20261029_214852_initial', batch: 1 }`.
+  5. Run `pnpm payload migrate`: it should report nothing to run and show no prompt. Then open `/admin`, log in, and check that posts, media and globals are intact.
+  - Rehearse steps 2–5 on a branch copied from production before touching production itself.
+  - **Risks:**
+    - Hidden drift between push and migrations (an index, a default, an enum value). The schema diff in step 3 is the guard.
+    - Editing `payload_migrations` by hand. It's one row, inside a transaction, with the step 1 backup.
+- **Option B: rebuild from migrations and move the data.** Create an empty branch, run `migrate:fresh`, then copy the data across (`pg_dump --data-only` and restore, or re-enter it through the admin).
+  - Clean history, but more risk to the data: table order, foreign keys, sequences, the user's password hash, media rows and files (S3 keys), and Lexical JSON.
+  - Only worth it if step 3 shows large drift.
+- **Option C: accept the prompt.** Rejected: it fails on the existing types and tables (see above). With a changed migration it could drop data.
+- **In every case: stop dev from pushing into production.**
+  - Push is on whenever `NODE_ENV ≠ production`, and local `.env` points both URLs at one Neon endpoint. If that is the production branch, every `pnpm dev` or `pnpm seed:test` pushes the schema there and rewrites the dev marker.
+  - Before the baseline, give local development its own Neon branch. Production gets schema changes only from committed migrations: `pnpm payload migrate` on deploy (§5.10), plus the CI rebuild check.
+  - Media files are not in Postgres: dev uploads are on local disk and production uses R2/S3. A database baseline doesn't move or delete them, but any posts created in dev reference local files that must be re-uploaded to the bucket.
+
 ### Phase 8: AI Agent (v1.1, about 2 weeks after launch)
 
 **Purpose:** a live demo of the agency's AI capability. It answers questions about services, work and blog content, qualifies leads, and offers a call.
