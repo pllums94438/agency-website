@@ -6,7 +6,10 @@ import { getAllPublishedPosts, getCategories } from '@/lib/queries/posts';
 import { absoluteUrl } from '@/lib/site-url';
 
 // §9: static routes + published posts, case studies and categories, with lastModified.
-// Revalidated by the post/case-study hooks ('/sitemap.xml').
+// Revalidated by the post/case-study hooks ('/sitemap.xml'). On Vercel that on-demand
+// revalidation doesn't reach this route (it works on `next start`), so it also refreshes hourly.
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, caseStudies, categories] = await Promise.all([
     getAllPublishedPosts(),

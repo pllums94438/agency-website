@@ -498,7 +498,7 @@ Seed categories: `AI Agents`, `RAG`, `Web Development`, `Engineering`, `Company 
 - `versions: { drafts: true }`. Only `_status: 'published'` is visible publicly.
 - Live preview enabled via `@payloadcms/live-preview-react`. The preview URL is `/api/preview?secret=PREVIEW_SECRET&path=/blog/[slug]`: the route checks the secret, calls `draftMode().enable()` and redirects. `/api/exit-preview` disables draft mode. A `?preview=true` query alone does nothing.
 - `afterChange` + `afterDelete` hooks call `revalidatePost`, which calls `revalidatePath` **directly**, not through `/api/revalidate`.
-  - Paths revalidated: `/`, `/blog`, the concrete `/blog/<slug>` (old and new slug when the slug changes), `/blog/page/[n]` and `/blog/[slug]` as patterns with type `'page'`, every affected `/blog/category/<slug>`, and `/sitemap.xml`.
+  - Paths revalidated: `/`, `/blog`, the concrete `/blog/<slug>` (old and new slug when the slug changes), `/blog/page/[n]` and `/blog/[slug]` as patterns with type `'page'`, every affected `/blog/category/<slug>`, and `/sitemap.xml`. On Vercel the on-demand revalidation of `/sitemap.xml` doesn't take effect (verified in Phase 7; it works on `next start`), so `sitemap.ts` also sets `revalidate = 3600`: new and removed posts reach the sitemap within an hour, while pages update immediately.
   - Hooks skip revalidation when `req.context.disableRevalidate` is true, for seeds and scripts that run outside a Next request.
 
 ### 5.6 `case-studies`
