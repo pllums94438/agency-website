@@ -23,7 +23,10 @@ const TEST_STATS = [
 ];
 
 const payload = await getPayload({ config });
-const context = { disableRevalidate: true };
+// A fresh context per Local API call: Payload passes it to hooks by reference, and the cloud-storage
+// afterChange hook sets `skipCloudStorage` on it after an upload. A shared object would make every
+// later media upload skip the bucket when S3_BUCKET is set.
+const context = () => ({ disableRevalidate: true });
 // `payload run` forwards only positional args (flags are dropped), hence `clean`, not `--clean`.
 const clean = process.argv.includes('clean');
 
@@ -46,26 +49,26 @@ async function removeTestData() {
 
   const removals: [string, number][] = [];
   for (const doc of posts.docs.filter((d) => isTest(d.slug))) {
-    await payload.delete({ collection: 'posts', id: doc.id, context });
+    await payload.delete({ collection: 'posts', id: doc.id, context: context() });
   }
   removals.push(['posts', posts.docs.filter((d) => isTest(d.slug)).length]);
   for (const doc of studies.docs.filter((d) => isTest(d.slug))) {
-    await payload.delete({ collection: 'case-studies', id: doc.id, context });
+    await payload.delete({ collection: 'case-studies', id: doc.id, context: context() });
   }
   removals.push(['case-studies', studies.docs.filter((d) => isTest(d.slug)).length]);
   const testMedia = media.docs.filter((d) => d.alt.startsWith(ALT_PREFIX));
-  for (const doc of testMedia) await payload.delete({ collection: 'media', id: doc.id, context });
+  for (const doc of testMedia) await payload.delete({ collection: 'media', id: doc.id, context: context() });
   removals.push(['media', testMedia.length]);
   const testAuthors = authors.docs.filter((d) => d.slug === AUTHOR_SLUG);
   for (const doc of testAuthors)
-    await payload.delete({ collection: 'authors', id: doc.id, context });
+    await payload.delete({ collection: 'authors', id: doc.id, context: context() });
   removals.push(['authors', testAuthors.length]);
 
   const home = await payload.findGlobal({ slug: 'home-content', depth: 0 });
   const stats = home.stats ?? [];
   const keptStats = stats.filter((stat) => !stat.label.endsWith(STAT_SUFFIX));
   if (keptStats.length !== stats.length) {
-    await payload.updateGlobal({ slug: 'home-content', data: { stats: keptStats }, context });
+    await payload.updateGlobal({ slug: 'home-content', data: { stats: keptStats }, context: context() });
   }
   removals.push(['stats', stats.length - keptStats.length]);
 
@@ -103,7 +106,7 @@ for (const [index, [from, to]] of gradients.entries()) {
       collection: 'media',
       data: { alt: `${ALT_PREFIX} Sample cover ${index + 1}` },
       file: { data, mimetype: 'image/png', name: `test-cover-${index + 1}.png`, size: data.length },
-      context,
+      context: context(),
     }),
   );
 }
@@ -117,7 +120,7 @@ const author = await payload.create({
     bio: 'Placeholder author for test data. Removed by pnpm seed:test:clean.',
     avatar: covers[0].id,
   },
-  context,
+  context: context(),
 });
 
 const categories = await payload.find({ collection: 'categories', pagination: false, depth: 0 });
@@ -206,7 +209,7 @@ for (const [index, [topic, categorySlugs]] of topics.entries()) {
       publishedAt: new Date(now - (topics.length - index) * DAY).toISOString(),
       _status: 'published',
     },
-    context,
+    context: context(),
   });
 }
 
@@ -244,7 +247,7 @@ for (const [index, [title, service, stack]] of studies.entries()) {
       order: index + 1,
       _status: 'published',
     },
-    context,
+    context: context(),
   });
 }
 
@@ -252,7 +255,7 @@ const home = await payload.findGlobal({ slug: 'home-content', depth: 0 });
 await payload.updateGlobal({
   slug: 'home-content',
   data: { stats: [...(home.stats ?? []), ...TEST_STATS] },
-  context,
+  context: context(),
 });
 
 payload.logger.info(
