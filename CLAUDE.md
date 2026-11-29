@@ -4,7 +4,7 @@ Full specification: @PROJECT_SPEC.md — read the relevant section before every 
 
 ## Project
 Marketing site for a software agency: Next.js App Router + Payload CMS v3 (admin at `/admin`), Postgres, Tailwind v4 + shadcn, GSAP/Lenis/Motion, R3F 3D hero (§1, §2).
-The agency name is **TBD**. Never hardcode the name, logo text, email or domain; read them from `src/content/site.ts` and the `site-settings` global (§4, §5.9, §13).
+The agency name is **pllums**. Never hardcode the name, logo text, email or domain; read them from `src/content/site.ts` and the `site-settings` global (§4, §5.9, §13).
 
 ## Current phase
 Mark a phase done only when every acceptance item in §10 passes.

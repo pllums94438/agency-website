@@ -6,7 +6,7 @@
 
 **Tagline (placeholder):** We build full-stack products and production-ready AI agents.
 
-**Agency name:** `TBD`. The founder will provide it later. **Never hardcode a name, logo text, email, or domain.** Every brand value comes from `src/content/site.ts` (build-time defaults) and the Payload `SiteSettings` global (runtime, editable in admin).
+**Agency name:** `pllums`. **Never hardcode a name, logo text, email, or domain.** Every brand value comes from `src/content/site.ts` (build-time defaults) and the Payload `SiteSettings` global (runtime, editable in admin).
 
 ---
 

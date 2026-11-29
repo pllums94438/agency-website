@@ -1,5 +1,5 @@
 // Build-time brand defaults (§5.9). `site-settings` values override these at runtime.
-// The agency name is TBD: never hardcode brand values elsewhere.
+// Never hardcode brand values elsewhere.
 
 import { services } from './services';
 
@@ -26,7 +26,7 @@ export const socialLabels: Record<SocialLink['platform'], string> = {
 };
 
 export const site = {
-  name: 'TBD',
+  name: 'pllums',
   tagline: 'We build full-stack products and production-ready AI agents.',
   // TODO(spec): contact email not provided yet (§12: no env var; site-settings overrides).
   email: '',
