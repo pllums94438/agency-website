@@ -29,8 +29,8 @@ export const socialLabels: Record<SocialLink['platform'], string> = {
 export const site = {
   name: 'pllums',
   tagline: 'We build full-stack products and production-ready AI agents.',
-  // TODO(spec): contact email not provided yet (§12: no env var; site-settings overrides).
-  email: '',
+  // Public display email (`site-settings.contactEmail` overrides at runtime).
+  email: 'info@pllums.com',
   // Fallback social links (`site-settings.socials` overrides when non-empty).
   socials: [
     { platform: 'facebook', url: 'https://www.facebook.com/share/1A9LyFwEsm/' },

@@ -934,6 +934,7 @@ S3_PUBLIC_URL=                # public bucket URL incl. the bucket: https://<pro
 # --- Email ---
 RESEND_API_KEY=
 EMAIL_FROM=
+LEAD_NOTIFICATION_EMAIL=      # optional override for NewLeadEmail recipient (keeps lead alerts delivering while Resend sender is sandbox onboarding@resend.dev); falls back to site-settings.contactEmail / site.ts email
 
 # --- Rate limiting ---
 UPSTASH_REDIS_REST_URL=
@@ -955,7 +956,7 @@ EMBEDDING_DIMENSIONS=1536     # must match OPENAI_EMBEDDING_MODEL; changing it n
 CRON_SECRET=                  # Vercel Cron auth for conversation cleanup
 ```
 
-The contact email has no env var. It comes from `site-settings.contactEmail`, with `src/content/site.ts` as the fallback.
+The public display contact email comes from `site-settings.contactEmail`, with `src/content/site.ts` as the fallback. `LEAD_NOTIFICATION_EMAIL` optionally overrides only the `NewLeadEmail` recipient (for example, while the Resend sender is still the sandbox `onboarding@resend.dev`).
 
 ---
 

@@ -40,10 +40,12 @@ export async function POST(request: Request) {
 
     // 6. Both emails. The lead is already saved, so an email failure is logged, not surfaced.
     const { name: siteName, email: contactEmail } = await getSiteConfig();
+    // Env override keeps NewLeadEmail delivering while Resend uses its sandbox sender.
+    const notifyEmail = process.env.LEAD_NOTIFICATION_EMAIL || contactEmail;
     const results = await Promise.allSettled([
-      contactEmail
+      notifyEmail
         ? sendEmail({
-            to: contactEmail,
+            to: notifyEmail,
             subject: `New enquiry from ${lead.name}`,
             replyTo: lead.email,
             react: NewLeadEmail({ siteName, lead }),
