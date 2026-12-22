@@ -236,7 +236,7 @@ export interface Author {
   bio?: string | null;
   socials?:
     | {
-        platform: 'github' | 'linkedin' | 'x' | 'website';
+        platform: 'facebook' | 'github' | 'linkedin' | 'x' | 'website';
         url: string;
         id?: string | null;
       }[]
@@ -778,7 +778,7 @@ export interface SiteSetting {
   bookingUrl?: string | null;
   socials?:
     | {
-        platform: 'github' | 'linkedin' | 'x' | 'website';
+        platform: 'facebook' | 'github' | 'linkedin' | 'x' | 'website';
         url: string;
         id?: string | null;
       }[]

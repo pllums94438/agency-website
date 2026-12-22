@@ -49,6 +49,7 @@ export const socialsField: Field = {
       type: 'select',
       required: true,
       options: [
+        { label: 'Facebook', value: 'facebook' },
         { label: 'GitHub', value: 'github' },
         { label: 'LinkedIn', value: 'linkedin' },
         { label: 'X', value: 'x' },

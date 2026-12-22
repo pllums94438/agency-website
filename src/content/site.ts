@@ -14,11 +14,12 @@ export interface NavColumn {
 }
 
 export interface SocialLink {
-  platform: 'github' | 'linkedin' | 'x' | 'website';
+  platform: 'facebook' | 'github' | 'linkedin' | 'x' | 'website';
   url: string;
 }
 
 export const socialLabels: Record<SocialLink['platform'], string> = {
+  facebook: 'Facebook',
   github: 'GitHub',
   linkedin: 'LinkedIn',
   x: 'X',
@@ -30,8 +31,11 @@ export const site = {
   tagline: 'We build full-stack products and production-ready AI agents.',
   // TODO(spec): contact email not provided yet (§12: no env var; site-settings overrides).
   email: '',
-  // TODO(spec): socials not provided yet.
-  socials: [] as SocialLink[],
+  // Fallback social links (`site-settings.socials` overrides when non-empty).
+  socials: [
+    { platform: 'facebook', url: 'https://www.facebook.com/share/1A9LyFwEsm/' },
+    { platform: 'linkedin', url: 'https://www.linkedin.com/company/145562090' },
+  ] as SocialLink[],
   // TODO(spec): Cal.com booking link not provided yet.
   bookingUrl: '',
   // Fallbacks for the `navigation` global.
