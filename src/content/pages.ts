@@ -4,8 +4,7 @@
 export const workPage = {
   eyebrow: 'Work',
   title: 'Case studies',
-  description:
-    'How we have helped teams ship web products and AI systems, from the problem to the result.',
+  description: 'Selected work and working demos, from the problem to the build.',
   empty: {
     title: 'Case studies are on the way',
     body: 'We are writing up recent projects. In the meantime, we are happy to walk you through relevant work on a call.',
