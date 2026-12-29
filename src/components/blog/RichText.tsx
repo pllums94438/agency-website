@@ -113,7 +113,7 @@ export function RichText({ data, variant = 'article', className }: RichTextProps
         '[&_ol]:mt-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:mt-6 [&_ul]:list-disc [&_ul]:pl-6',
         '[&_li]:mt-2 [&_li]:pl-1 [&_li::marker]:text-fg-muted',
         '[&_blockquote]:mt-8 [&_blockquote]:border-l-2 [&_blockquote]:border-brand [&_blockquote]:pl-5 [&_blockquote]:text-xl [&_blockquote]:text-fg',
-        '[&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:bg-surface [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.9em]',
+        '[&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:bg-surface [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.9em] [&_:not(pre)>code]:wrap-anywhere',
         '[&_hr]:my-12 [&_hr]:border-border',
         className,
       )}
